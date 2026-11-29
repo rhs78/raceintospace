@@ -141,6 +141,21 @@ char REvent(char plr)
     if (const ScenarioEvent* se =
             ScenarioEventOfCard(*Data, Data->Events[Data->Count])) {
         pData.Budget += se->budget;
+
+        if (se->launcherSafety != 0) {
+            // The most advanced launcher of the player loses (or gains) safety.
+            const std::vector<int> launchers =
+                HardwareIndicesByRole(plr, HardwareRole::Launcher);
+
+            for (auto it = launchers.rbegin(); it != launchers.rend(); ++it) {
+                if (pData.Rocket[*it].Num >= 0) {
+                    pData.Rocket[*it].Safety = std::max(1, std::min(100,
+                        pData.Rocket[*it].Safety + se->launcherSafety));
+                    break;
+                }
+            }
+        }
+
         return 0;
     }
 

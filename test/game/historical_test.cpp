@@ -364,36 +364,28 @@ BOOST_AUTO_TEST_CASE(nasa_event_fires_once_for_the_us_only)
 {
     DataScope scope("HISTORICAL_US");
     const Scenario& s = GetScenario("HISTORICAL_US");
-    BOOST_REQUIRE_EQUAL(s.events().size(), 1u);
+    BOOST_REQUIRE(s.events().size() >= 1u);
     BOOST_CHECK_EQUAL(s.events()[0].id, "NASA_FOUNDED");
     BOOST_CHECK_EQUAL(s.events()[0].budget, 15);
     BOOST_CHECK(!s.events()[0].text.empty());
 
-    // due in exactly one turn (Fall 1958) and only for the USA
+    // NASA is due in exactly one turn (Fall 1958) and only for the USA
     int dueUs = 0;
-    int dueUssr = 0;
 
     for (int year = 55; year <= 63; year++) {
         for (int season = 0; season <= 1; season++) {
             Data->Year = year;
             Data->Season = season;
 
-            if (ScenarioEventCardDue(*Data, 0) >= 0) {
+            if (ScenarioEventCardDue(*Data, 0) == SCENARIO_EVENT_CARD_BASE) {
                 dueUs++;
                 BOOST_CHECK_EQUAL(year, 58);
                 BOOST_CHECK_EQUAL(season, 1);
-                BOOST_CHECK_EQUAL(ScenarioEventCardDue(*Data, 0),
-                                  SCENARIO_EVENT_CARD_BASE);
-            }
-
-            if (ScenarioEventCardDue(*Data, 1) >= 0) {
-                dueUssr++;
             }
         }
     }
 
     BOOST_CHECK_EQUAL(dueUs, 1);
-    BOOST_CHECK_EQUAL(dueUssr, 0);
     BOOST_CHECK(ScenarioEventOfCard(*Data, SCENARIO_EVENT_CARD_BASE) != nullptr);
     BOOST_CHECK(ScenarioEventOfCard(*Data, 9) == nullptr);
 
@@ -401,7 +393,7 @@ BOOST_AUTO_TEST_CASE(nasa_event_fires_once_for_the_us_only)
     // random budget change of the turn (same random numbers in both runs)
     Data->Count = 0;
     Data->P[0].Budget = 70;
-    Data->Year = 58;
+    Data->Year = 56;   // a season without an event
     Data->Season = 0;
     Data->Events[0] = 0;
     srand(11);
@@ -410,6 +402,7 @@ BOOST_AUTO_TEST_CASE(nasa_event_fires_once_for_the_us_only)
     BOOST_CHECK_EQUAL(int(Data->Events[0]), 0);
 
     Data->P[0].Budget = 70;
+    Data->Year = 58;
     Data->Season = 1;
     Data->Events[0] = 0;
     srand(11);
@@ -424,6 +417,159 @@ BOOST_AUTO_TEST_CASE(nasa_event_fires_once_for_the_us_only)
     ResolveEvent(1);
     BOOST_CHECK_EQUAL(int(Data->Events[0]), 0);
     BOOST_CHECK_EQUAL(int(Data->P[1].Budget), plain);
+}
+
+namespace
+{
+int EventIndex(const Scenario& s, const std::string& id)
+{
+    for (size_t i = 0; i < s.events().size(); i++) {
+        if (s.events()[i].id == id) {
+            return int(i);
+        }
+    }
+
+    return -1;
+}
+}
+
+BOOST_AUTO_TEST_CASE(background_events_fire_once_in_their_season)
+{
+    DataScope scope("HISTORICAL_US");
+    const Scenario& s = GetScenario("HISTORICAL_US");
+    Data->Prestige[Prestige_OnePerson].Place = -1;
+
+    // every event is due for its own side in its own season, exactly once,
+    // and never for the other side
+    for (const ScenarioEvent& e : s.events()) {
+        if (e.condition == EventCondition::SovietsFirstInSpace) {
+            continue;
+        }
+
+        int hits = 0;
+
+        for (int year = 55; year <= 63; year++) {
+            for (int season = 0; season <= 1; season++) {
+                Data->Year = year;
+                Data->Season = season;
+
+                if (ScenarioEventCardDue(*Data, e.player)
+                    == SCENARIO_EVENT_CARD_BASE + EventIndex(s, e.id)) {
+                    hits++;
+                    BOOST_CHECK_EQUAL(year, e.year);
+                    BOOST_CHECK_EQUAL(season, e.season);
+                }
+
+                const int other = ScenarioEventCardDue(*Data, 1 - e.player);
+                BOOST_CHECK(other != SCENARIO_EVENT_CARD_BASE + EventIndex(s, e.id));
+            }
+        }
+
+        BOOST_CHECK_MESSAGE(hits == 1, e.id);
+    }
+
+    // a handful of dates from the research file
+    BOOST_CHECK(EventIndex(s, "MERCURY_SEVEN") >= 0);
+    BOOST_CHECK_EQUAL(s.events()[EventIndex(s, "MERCURY_SEVEN")].year, 59);
+    BOOST_CHECK_EQUAL(s.events()[EventIndex(s, "NEDELIN_DISASTER")].year, 60);
+    BOOST_CHECK_EQUAL(s.events()[EventIndex(s, "NEDELIN_DISASTER")].season, 1);
+}
+
+BOOST_AUTO_TEST_CASE(kennedy_event_depends_on_the_first_man_in_space)
+{
+    DataScope scope("HISTORICAL_US");
+    const Scenario& s = GetScenario("HISTORICAL_US");
+    const int sov = SCENARIO_EVENT_CARD_BASE + EventIndex(s, "KENNEDY_MOON_SOVIETS_FIRST");
+    const int plain = SCENARIO_EVENT_CARD_BASE + EventIndex(s, "KENNEDY_MOON");
+    BOOST_REQUIRE(sov > SCENARIO_EVENT_CARD_BASE && plain > SCENARIO_EVENT_CARD_BASE);
+    Data->Year = 61;
+    Data->Season = 0;
+
+    // nobody or the USA first: the variant without the Soviet reference
+    for (int place : {-1, 0}) {
+        Data->Prestige[Prestige_OnePerson].Place = place;
+        BOOST_CHECK_EQUAL(ScenarioEventCardDue(*Data, 0), plain);
+    }
+
+    // the USSR first: the variant with the bigger bonus
+    Data->Prestige[Prestige_OnePerson].Place = 1;
+    BOOST_CHECK_EQUAL(ScenarioEventCardDue(*Data, 0), sov);
+    BOOST_CHECK(ScenarioEventOfCard(*Data, sov)->budget
+                > ScenarioEventOfCard(*Data, plain)->budget);
+    BOOST_CHECK(ScenarioEventOfCard(*Data, plain)->text.find("SOVIET") == std::string::npos);
+
+    // the USSR side never gets it
+    BOOST_CHECK(ScenarioEventCardDue(*Data, 1) != sov);
+
+    // the budget bonus is applied
+    Data->Count = 0;
+    Data->P[0].Budget = 70;
+    Data->Events[0] = sov;
+    srand(5);
+    REvent(0);
+    const int withBonus = Data->P[0].Budget;
+    Data->P[0].Budget = 70;
+    Data->Events[0] = plain;
+    srand(5);
+    REvent(0);
+    BOOST_CHECK_EQUAL(withBonus - int(Data->P[0].Budget), 15);
+}
+
+BOOST_AUTO_TEST_CASE(nedelin_hits_only_the_soviet_launcher)
+{
+    DataScope scope("HISTORICAL_US");
+    const Scenario& s = GetScenario("HISTORICAL_US");
+    const int idx = EventIndex(s, "NEDELIN_DISASTER");
+    BOOST_REQUIRE(idx >= 0);
+    const ScenarioEvent& e = s.events()[idx];
+    BOOST_CHECK_EQUAL(e.player, 1);
+    BOOST_CHECK_EQUAL(e.budget, 0);
+    BOOST_CHECK(e.launcherSafety < 0 && e.launcherSafety >= -10);
+
+    // no casualty number in the text
+    BOOST_CHECK(e.text.find_first_of("0123456789") == std::string::npos);
+
+    Data->Year = 60;
+    Data->Season = 1;
+    BOOST_CHECK_EQUAL(ScenarioEventCardDue(*Data, 1), SCENARIO_EVENT_CARD_BASE + idx);
+    BOOST_CHECK(ScenarioEventCardDue(*Data, 0) != SCENARIO_EVENT_CARD_BASE + idx);
+
+    const std::vector<int> l = HardwareIndicesByRole(1, HardwareRole::Launcher);
+    int best = -1;
+
+    for (int i : l) {
+        if (Data->P[1].Rocket[i].Num >= 0) {
+            best = i;
+        }
+    }
+
+    BOOST_REQUIRE(!l.empty());
+
+    if (best < 0) {
+        best = l.back();
+        Data->P[1].Rocket[best].Num = 0;
+    }
+
+    Data->P[1].Rocket[best].Safety = 60;
+    Data->Count = 0;
+    Data->Events[0] = SCENARIO_EVENT_CARD_BASE + idx;
+    REvent(1);
+    BOOST_CHECK_EQUAL(int(Data->P[1].Rocket[best].Safety), 60 + e.launcherSafety);
+}
+
+BOOST_AUTO_TEST_CASE(classic_has_no_historical_events)
+{
+    DataScope scope("CLASSIC");
+    BOOST_CHECK(GetScenario("CLASSIC").events().empty());
+
+    for (int year = 55; year <= 66; year++) {
+        for (int season = 0; season <= 1; season++) {
+            Data->Year = year;
+            Data->Season = season;
+            BOOST_CHECK_EQUAL(ScenarioEventCardDue(*Data, 0), -1);
+            BOOST_CHECK_EQUAL(ScenarioEventCardDue(*Data, 1), -1);
+        }
+    }
 }
 
 BOOST_AUTO_TEST_CASE(start_budget_lowers_the_budget_floor)

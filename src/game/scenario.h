@@ -84,6 +84,12 @@ struct RandomRule {
  * Cards are numbered from SCENARIO_EVENT_CARD_BASE on (after the cards of
  * event.json).
  */
+enum class EventCondition {
+    None,                   ///< always due
+    SovietsFirstInSpace,    ///< due only if the USSR flew the first man in space
+    NotSovietsFirstInSpace  ///< due only otherwise (nobody or the USA first)
+};
+
 struct ScenarioEvent {
     std::string id;
     int player = 0;        ///< 0 USA, 1 USSR
@@ -92,6 +98,8 @@ struct ScenarioEvent {
     int budget = 0;        ///< change of the budget in MB
     std::string text;      ///< news text
     int imageCard = 0;     ///< news picture of this regular card
+    int launcherSafety = 0; ///< change of the safety of the best launcher (percent points)
+    EventCondition condition = EventCondition::None;
 };
 
 const int SCENARIO_EVENT_CARD_BASE = 115;

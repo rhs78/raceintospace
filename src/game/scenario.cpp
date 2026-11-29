@@ -595,12 +595,35 @@ Scenario Scenario::FromJsonText(const std::string& text,
             e.player = side == "SV" ? 1 : 0;
             e.year = ReadInt(ev, "year", id, where);
             e.season = ReadInt(ev, "season", id, where);
-            e.budget = ReadInt(ev, "budget", id, where);
+            e.budget = ev.isMember("budget") ? ReadInt(ev, "budget", id, where) : 0;
+            e.launcherSafety = ev.isMember("launcher_safety")
+                               ? ReadInt(ev, "launcher_safety", id, where) : 0;
+            const std::string cond = ev.isMember("condition") && ev["condition"].isString()
+                                     ? ev["condition"].asString() : std::string();
+
+            if (cond == "SOVIETS_FIRST_IN_SPACE") {
+                e.condition = EventCondition::SovietsFirstInSpace;
+            } else if (cond == "NOT_SOVIETS_FIRST_IN_SPACE") {
+                e.condition = EventCondition::NotSovietsFirstInSpace;
+            } else if (!cond.empty()) {
+                Fail(id, "event '" + e.id + "': unknown condition");
+            }
+
             e.imageCard = ReadInt(ev, "image_card", id, where);
 
             if (e.season < 0 || e.season > 1 || e.year < MIN_START_YEAR
                 || e.imageCard < 0 || e.imageCard >= SCENARIO_EVENT_CARD_BASE) {
                 Fail(id, "event '" + e.id + "': value out of range");
+            }
+
+            // One news slot per player and season: two events may share it
+            // only with different conditions.
+            for (const ScenarioEvent& o : s.mEvents) {
+                if (o.player == e.player && o.year == e.year && o.season == e.season
+                    && (o.condition == e.condition || o.condition == EventCondition::None
+                        || e.condition == EventCondition::None)) {
+                    Fail(id, "event '" + e.id + "' shares its season with '" + o.id + "'");
+                }
             }
 
             s.mEvents.push_back(e);
@@ -846,13 +869,32 @@ void ApplyScenarioStartBudget(Players& data)
 }
 
 
+static bool ScenarioEventConditionHolds(const Players& data, EventCondition c)
+{
+    // Who flew the first man in space (-1: nobody yet, 1: the USSR).
+    const bool sovietsFirst = data.Prestige[Prestige_OnePerson].Place == 1;
+
+    switch (c) {
+    case EventCondition::SovietsFirstInSpace:
+        return sovietsFirst;
+
+    case EventCondition::NotSovietsFirstInSpace:
+        return !sovietsFirst;
+
+    default:
+        return true;
+    }
+}
+
+
 int ScenarioEventCardDue(const Players& data, int player)
 {
     const std::vector<ScenarioEvent>& events = ScenarioOf(data).events();
 
     for (size_t i = 0; i < events.size(); i++) {
         if (events[i].player == player && events[i].year == data.Year
-            && events[i].season == data.Season) {
+            && events[i].season == data.Season
+            && ScenarioEventConditionHolds(data, events[i].condition)) {
             return SCENARIO_EVENT_CARD_BASE + int(i);
         }
     }
