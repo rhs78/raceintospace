@@ -826,7 +826,9 @@ int UpSearchRout(int num, char plr, const MissionNavigator& navigator)
     do {
         ++num;
 
-        if (num > 56 + plr) {
+        if (num > 56 + plr && num < Mission_HighAltitude) {
+            num = Mission_HighAltitude;
+        } else if (num > Mission_HighAltitude) {
             num = 0;
         }
 
@@ -858,6 +860,8 @@ int DownSearchRout(int num, char plr, const MissionNavigator& navigator)
         --num;
 
         if (num < 0) {
+            num = Mission_HighAltitude;
+        } else if (num > 56 + plr && num < Mission_HighAltitude) {
             num = 56 + plr;
         }
 
@@ -992,7 +996,7 @@ void Future(char plr)
     LOG_TRACE("--- Setting year=Year (%d), season=Season (%d)", year, season);
     
     if (missionData.empty()) {
-        missionData = GetMissionData();
+        GetMissionData();   // fills missionData
     }
     mStr mission;
 
@@ -1577,6 +1581,19 @@ void DrawMission(char plr, int X, int Y, int val, MissionNavigator& nav)
             display::graphics.setForegroundColor(11);
             draw_string(X, Y + 7, TemplateDateText(*t).c_str());
             display::graphics.setForegroundColor(5);
+        }
+    }
+
+    // High-altitude flight: airframes left (flights until retirement).
+    if (val == Mission_HighAltitude) {
+        for (const Equipment& e : Data->P[plr].Manned) {
+            if (IsAirLaunch(e) && e.Num > 0 && FlightsLeft(e) > 0) {
+                display::graphics.setForegroundColor(11);
+                draw_string(112, Y + 7, "FLIGHTS LEFT ");
+                draw_number(0, 0, FlightsLeft(e));
+                display::graphics.setForegroundColor(5);
+                break;
+            }
         }
     }
 

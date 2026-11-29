@@ -8325,6 +8325,195 @@
     "xtra":  0,
     "fail": 30,
     "text": "COMMUNICATIONS ARE LOST. ERRATIC BURN CAUSES PAYLOAD TO BURN UP ON REENTRY."
+  },
+  {
+    "MissionStep": "F435",
+    "percentage": 2500,
+    "code": 9,
+    "val": 0,
+    "xtra": 0,
+    "fail": 0,
+    "text": "RELEASE DELAYED. THE X-15 IS DROPPED ON A SECOND ATTEMPT."
+  },
+  {
+    "MissionStep": "F435",
+    "percentage": 7500,
+    "code": 4,
+    "val": 0,
+    "xtra": 0,
+    "fail": 60,
+    "text": "CARRIER RELEASE FAILS. THE X-15 LANDS WITH THE CARRIER. FLIGHT ABORTED."
+  },
+  {
+    "MissionStep": "F435",
+    "percentage": 9500,
+    "code": 4,
+    "val": 0,
+    "xtra": 0,
+    "fail": 61,
+    "text": "RELEASE MECHANISM JAMS. THE X-15 JETTISONS FUEL AND LANDS WITH THE CARRIER."
+  },
+  {
+    "MissionStep": "F435",
+    "percentage": 10000,
+    "code": 3,
+    "val": 0,
+    "xtra": 0,
+    "fail": 62,
+    "text": "THE X-15 DROPS UNCONTROLLED FROM THE CARRIER. PILOT KILLED."
+  },
+  {
+    "MissionStep": "F400",
+    "percentage": 1500,
+    "code": 9,
+    "val": 0,
+    "xtra": 0,
+    "fail": 0,
+    "text": "ENGINE FAILS TO LIGHT. SECOND IGNITION ATTEMPT SUCCEEDS."
+  },
+  {
+    "MissionStep": "F400",
+    "percentage": 5500,
+    "code": 4,
+    "val": 0,
+    "xtra": 0,
+    "fail": 60,
+    "text": "ENGINE SHUTS DOWN ON IGNITION. THE X-15 GLIDES TO AN EMERGENCY LANDING."
+  },
+  {
+    "MissionStep": "F400",
+    "percentage": 6500,
+    "code": 6,
+    "val": 15,
+    "xtra": 0,
+    "fail": 61,
+    "text": "ENGINE RUNS ROUGH. THRUST REDUCED, 15% PENALTY ON THE NEXT STEPS."
+  },
+  {
+    "MissionStep": "F400",
+    "percentage": 8500,
+    "code": 16,
+    "val": 40,
+    "xtra": 0,
+    "fail": 62,
+    "text": "ENGINE FIRE. EMERGENCY LANDING, PILOT INJURED."
+  },
+  {
+    "MissionStep": "F400",
+    "percentage": 10000,
+    "code": 3,
+    "val": 0,
+    "xtra": 0,
+    "fail": 63,
+    "text": "ENGINE FIRE. AIRFRAME DESTROYED, PILOT KILLED."
+  },
+  {
+    "MissionStep": "F436",
+    "percentage": 3000,
+    "code": 4,
+    "val": 0,
+    "xtra": 0,
+    "fail": 60,
+    "text": "ATTITUDE CONTROL DEGRADES AT APEX. THE PILOT ENDS THE CLIMB AND GLIDES HOME."
+  },
+  {
+    "MissionStep": "F436",
+    "percentage": 7000,
+    "code": 6,
+    "val": 15,
+    "xtra": 0,
+    "fail": 61,
+    "text": "ATTITUDE CONTROL LOST AT APEX. RECOVERED, 15% PENALTY ON REENTRY."
+  },
+  {
+    "MissionStep": "F436",
+    "percentage": 8800,
+    "code": 16,
+    "val": 50,
+    "xtra": 20,
+    "fail": 62,
+    "text": "ATTITUDE CONTROL LOST AT APEX. PILOT INJURED IN THE RECOVERY."
+  },
+  {
+    "MissionStep": "F436",
+    "percentage": 10000,
+    "code": 3,
+    "val": 0,
+    "xtra": 0,
+    "fail": 63,
+    "text": "ATTITUDE CONTROL LOST AT APEX. THE X-15 IS NOT RECOVERED. PILOT KILLED."
+  },
+  {
+    "MissionStep": "F403",
+    "percentage": 2000,
+    "code": 6,
+    "val": 20,
+    "xtra": 0,
+    "fail": 60,
+    "text": "AIRFRAME OVERHEATS. TEMPORARY 20% PENALTY ON THE LANDING CHECK."
+  },
+  {
+    "MissionStep": "F403",
+    "percentage": 5000,
+    "code": 24,
+    "val": 0,
+    "xtra": 0,
+    "fail": 61,
+    "text": "FLIGHT CONTROL FAILS INTERMITTENTLY. AIRFRAME DAMAGED, SAFETY REDUCED."
+  },
+  {
+    "MissionStep": "F403",
+    "percentage": 7500,
+    "code": 16,
+    "val": 40,
+    "xtra": 10,
+    "fail": 62,
+    "text": "AIRFRAME OVERHEATS. THE PILOT IS INJURED."
+  },
+  {
+    "MissionStep": "F403",
+    "percentage": 10000,
+    "code": 3,
+    "val": 0,
+    "xtra": 0,
+    "fail": 63,
+    "text": "FLIGHT CONTROL FAILS. THE AIRFRAME BREAKS UP. PILOT KILLED."
+  },
+  {
+    "MissionStep": "F404",
+    "percentage": 3000,
+    "code": 0,
+    "val": 0,
+    "xtra": 0,
+    "fail": 60,
+    "text": "LANDING IS HARD. GEAR DAMAGE, PILOT UNHARMED."
+  },
+  {
+    "MissionStep": "F404",
+    "percentage": 6500,
+    "code": 24,
+    "val": 0,
+    "xtra": 0,
+    "fail": 61,
+    "text": "GEAR DAMAGE ON LANDING. AIRFRAME REPAIRABLE, SAFETY REDUCED."
+  },
+  {
+    "MissionStep": "F404",
+    "percentage": 9000,
+    "code": 16,
+    "val": 40,
+    "xtra": 5,
+    "fail": 62,
+    "text": "LANDING GEAR FAILS. THE X-15 SKIDS TO A STOP, PILOT INJURED."
+  },
+  {
+    "MissionStep": "F404",
+    "percentage": 10000,
+    "code": 3,
+    "val": 0,
+    "xtra": 0,
+    "fail": 63,
+    "text": "GEAR COLLAPSES ON LANDING. AIRFRAME DESTROYED, PILOT KILLED."
   }
  ]
 }

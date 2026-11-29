@@ -976,7 +976,8 @@ BOOST_AUTO_TEST_CASE(abort_system_assignment_and_validation)
         {"SV.LAPOT", "ejection_seats"}, {"SV.LK700", "escape_tower"},
         {"SV.LKM", "ascent_stage"}, {"SV.LK", "ascent_stage"},
         // test capsules: copies of Mercury and Vostok
-        {"US.TEST_CAPSULE", "escape_tower"}, {"SV.TEST_CAPSULE", "ejection_seats"}
+        {"US.TEST_CAPSULE", "escape_tower"}, {"SV.TEST_CAPSULE", "ejection_seats"},
+        {"US.X15", "ejection_seats"}
     };
 
     for (const auto& kv : expected) {
@@ -1063,7 +1064,7 @@ BOOST_AUTO_TEST_CASE(schema_extensions_are_validated)
 
     // A spaceplane with a lab, a station and typed probes are accepted.
     good([&](Json::Value& d) {
-        addCopy(d, "US.MERCURY", "US.X15", [](Json::Value& e) {
+        addCopy(d, "US.MERCURY", "US.TEST_PLANE", [](Json::Value& e) {
             e["role"] = "spaceplane";
             e["launch_mode"] = "air_launch";
             e["consumed_on_flight"] = false;

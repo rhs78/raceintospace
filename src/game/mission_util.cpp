@@ -230,17 +230,45 @@ const char* GetDurationParens(int duration)
  * Populates the global vector missionData with stored mission data.
  */
 std::vector<struct mStr> GetMissionData()
-{       
+{
     // Deserialize Mission Data
     std::ifstream file(locate_file("mission.json", FT_DATA));
     if (!file) {
       throw IOException("Error. Could not open mission.json");
     }
 
-    cereal::JSONInputArchive ar{file};
-    ar(CEREAL_NVP(missionData));
+    std::vector<struct mStr> classic;
+    {
+        cereal::JSONInputArchive ar{file};
+        ar(cereal::make_nvp("missionData", classic));
+    }
+
+    // Further mission types (stage B3, mission_extra.json) follow the
+    // classic ones; they are reachable by GetMissionPlan() but are not
+    // part of the classic list returned here.
+    missionData = classic;
+    const std::string extraPath = locate_file("mission_extra.json", FT_DATA);
+
+    if (!extraPath.empty()) {
+        std::ifstream extraFile(extraPath);
+
+        if (extraFile) {
+            std::vector<struct mStr> extra;
+            cereal::JSONInputArchive ar{extraFile};
+            ar(cereal::make_nvp("missionData", extra));
+
+            for (const mStr& m : extra) {
+                if (size_t(m.Index) != missionData.size()) {
+                    throw IOException("mission_extra.json: unexpected Index");
+                }
+
+                missionData.push_back(m);
+            }
+        }
+    }
+
     LOG_DEBUG("missionData successfully uploaded.");
-    return missionData;
+    return classic;
 }
 
 

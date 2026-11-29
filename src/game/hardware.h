@@ -109,6 +109,25 @@ bool IsProbe(const Equipment& program);
 bool IsProbeKicker(const Equipment& program);
 bool IsDirectAscentCapsule(const Equipment& program);
 bool IsOneManCapsule(const Equipment& program);
+
+/** The program is dropped from a carrier plane (launch_mode air_launch). */
+bool IsAirLaunch(const Equipment& program);
+
+/** Is the Manned program an airframe that the player can plan now? */
+bool AirframeAvailable(const Equipment& program);
+
+/** False for reusable vehicles (minishuttles aside, e.g. the X-15). */
+bool ConsumedOnFlight(const Equipment& program);
+
+/**
+ * Book a flight of a reusable airframe: count it, lock it for a turn after
+ * a partial failure, retire it at the end of its life, consume it when it
+ * is lost with the pilot.  No effect on consumed hardware.
+ */
+void AirframeFlown(Equipment& program, bool partialFailure, bool destroyed);
+
+/** Flights left until the airframe is retired, -1 if unlimited. */
+int FlightsLeft(const Equipment& program);
 int ProgramCrewCapacity(int program);
 
 int CrewSize(const Equipment& program);

@@ -33,6 +33,7 @@
 #include "Buzz_inc.h"
 #include "game_main.h"
 #include "mc.h"
+#include "mission_template.h"
 #include "mission_util.h"
 #include "hardware.h"
 #include "options.h"
@@ -152,6 +153,7 @@ void MissionParse(char plr, mStr& misType, char pad)
         case 'a': case 'b': case 'c':
         case 'd': case 'e': case 'f':
         case 'g':
+        case 'j': case 'k':   // air launch drop, apex (high-altitude flight)
         case '!':
             if (MCode[i] == 'I') {
                 loc = pad;
@@ -199,7 +201,20 @@ void MissionSteps(char plr, int mcode, int step, int pad,
     switch (mcode) {
     // Booster Programs    :: VAB order for the class
     case 'A':
-        Mev[step].Class = Mission_PrimaryBooster;
+        if (MH[pad][Mission_PrimaryBooster] == nullptr
+            && MH[pad][Mission_Capsule] != nullptr
+            && IsAirLaunch(*MH[pad][Mission_Capsule])) {
+            // Air launch: the engine of the airframe replaces the rocket.
+            Mev[step].Class = Mission_Capsule;
+        } else {
+            Mev[step].Class = Mission_PrimaryBooster;
+        }
+
+        break;
+
+    // Air launched airframe: drop from the carrier, apex
+    case 'j': case 'k':
+        Mev[step].Class = Mission_Capsule;
         break;
 
     // Manned Programs : Capsule
@@ -319,7 +334,30 @@ void MissionSteps(char plr, int mcode, int step, int pad,
         break;
 
     case 'D':
-        Mev[step].PComp = WhichPart(plr, Mev[step].Prest = -27);
+        if (Data->P[plr].Mission[pad].MissionCode == Mission_HighAltitude) {
+            // A high-altitude flight is no "man in space" (stage B3).
+            Mev[step].Prest = -100;
+            Mev[step].PComp = 0;
+        } else {
+            Mev[step].PComp = WhichPart(plr, Mev[step].Prest = -27);
+        }
+
+        break;
+
+    case 'k':   // apex: first flight above 100 km (flight of such a template)
+        {
+            const MissionTemplate* t =
+                TemplateOf(Data->P[plr].Mission[pad].Template);
+
+            if (t != nullptr && t->goal == "above_100km") {
+                Mev[step].PComp = WhichPart(plr,
+                                            Mev[step].Prest = Prestige_AboveHundredKm);
+            } else {
+                Mev[step].Prest = -100;
+                Mev[step].PComp = 0;
+            }
+        }
+
         break;
 
     case 'H':
@@ -564,6 +602,13 @@ void MissionSteps(char plr, int mcode, int step, int pad,
             }
         }
 
+        // Air launch: the start uses the clips of a rocket (placeholder).
+        if (Mev[step].Name[0] == 'A' && Mev[step].Class == Mission_Capsule
+            && MH[pad][Mission_Capsule] != nullptr
+            && IsAirLaunch(*MH[pad][Mission_Capsule])) {
+            strcpy(&Mev[step].Name[2], "R0");
+        }
+
         // Select animation w/ boosters if appropriate
         if (Mev[step].Name[0] == 'A' &&
             MH[pad][Mission_SecondaryBooster] != nullptr) {
@@ -624,7 +669,15 @@ void MissionSteps(char plr, int mcode, int step, int pad,
         Mev[step].FName[3] = '1';
     }
 
+    // Air launched airframes (X-15) have their own failure charts F4xx.
+    const bool airFrame = MH[pad][Mission_Capsule] != nullptr
+                          && Mev[step].Class == Mission_Capsule
+                          && IsAirLaunch(*MH[pad][Mission_Capsule]);
+
     // Special Cases for the Failure Mode Charts
+    if (airFrame && mcode != 'b' && mcode != 'c') {
+        Mev[step].FName[1] = '4';
+    } else
     if ((Mev[step].loc == 0) &&  // MS Failure Launch
         MH[pad][Mission_Capsule] &&
         HasRole(*MH[pad][Mission_Capsule], HardwareRole::Minishuttle)) {
@@ -760,7 +813,8 @@ void MissionSetup(char plr, char mis)
                 if (t >= 0) {
                     eq = &Data->P[plr].Manned[t];
 
-                    if (eq->Num && !HasRole(*eq, HardwareRole::Minishuttle)) {
+                    if (eq->Num && !HasRole(*eq, HardwareRole::Minishuttle)
+                        && ConsumedOnFlight(*eq)) {
                         eq->Num--;
                     }
 
@@ -894,6 +948,15 @@ void MissionSetDown(char plr, char mis)
     for (int j = 0; j < (Data->P[plr].Mission[mis].Joint + 1); j++) {
         for (int i = 0; i < 7; i++) {  // Ignore Boosters
             if (MH[j][i] == nullptr) continue;
+
+            // Reusable airframes: count the flight, maintenance, lifetime.
+            if (i == Mission_Capsule && !ConsumedOnFlight(*MH[j][i])
+                && (MH[j][i]->MisSucc[j] > 0 || MH[j][i]->MisFail[j] > 0)) {
+                const int worst = MaxFail();
+                AirframeFlown(*MH[j][i], MH[j][i]->MisFail[j] > 0,
+                              worst >= 3000 && worst < 5000);
+            }
+
 			if (MH[j][i]->MisSucc[j] <= 0 && MH[j][i]->MisFail[j] <= 0) continue;
 
 			MH[j][i]->SMods = MH[j][i]->Damage = MH[j][i]->DCost = 0;

@@ -89,7 +89,7 @@ BOOST_AUTO_TEST_CASE(scenario_loads_and_validates)
     // USSR: classic
     BOOST_CHECK_EQUAL(s.list(0, 0).size(), 5u);
     BOOST_CHECK_EQUAL(s.list(0, 1).size(), 7u);
-    BOOST_CHECK_EQUAL(s.list(0, 2).size(), 1u);
+    BOOST_CHECK_EQUAL(s.list(0, 2).size(), 2u);
     BOOST_CHECK_EQUAL(s.list(0, 3).size(), 1u);
     BOOST_CHECK(s.list(1, 0) == GetScenario("CLASSIC").list(1, 0));
     BOOST_CHECK(s.list(1, 1) == GetScenario("CLASSIC").list(1, 1));

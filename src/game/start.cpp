@@ -915,6 +915,10 @@ void UpdateHardTurn(int plr)
             }
 
             e.Spok = 0;
+
+            if (e.Maintenance > 0) {
+                e.Maintenance--;
+            }
         }
     }
 }

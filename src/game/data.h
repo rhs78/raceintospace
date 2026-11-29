@@ -1357,6 +1357,7 @@ enum MissionValues {
 
     //"RES HISTORICAL L.L.",  //60
     //"RES DRCT ASCENT L.L.", //61
+    Mission_HighAltitude = 62,  // air launched spaceplane (X-15), stage B3
 };
 
 // Typical

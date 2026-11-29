@@ -1348,6 +1348,26 @@ void VAB(char plr)
         // Clear mission hardware
         ClearMissionHardware(mission);
 
+        // An air launched airframe needs no rocket: it is assembled
+        // without the VAB screen (stage B3).
+        if (mcode == Mission_HighAltitude && mission.Prog > 0
+            && size_t(mission.Prog) <= pData.Manned.size()
+            && IsAirLaunch(pData.Manned[mission.Prog - 1])) {
+            Equipment& airframe = pData.Manned[mission.Prog - 1];
+
+            if (AirframeAvailable(airframe)) {
+                mission.Hard[Mission_Capsule] = mission.Prog - 1;
+                mission.Hard[Mission_EVA] = -1;
+                mission.AirLaunch = true;
+                airframe.Spok++;
+                Help("i363");
+            } else {
+                Help("i364");
+            }
+
+            continue;
+        }
+
         BuildVAB(plr, mis, 0, 0, 0);  // now holds the mission info
         Vehicle rocket = rocketList.start();
 

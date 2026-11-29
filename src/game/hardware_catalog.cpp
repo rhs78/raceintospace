@@ -335,6 +335,7 @@ HardwareEntry ParseEntry(const Json::Value& v)
     e.launchMode = v.isMember("launch_mode") ? OptString(v, "launch_mode")
                    : std::string("rocket");
     e.consumedOnFlight = OptBool(v, "consumed_on_flight", true);
+    e.lifetimeFlights = std::max(0, OptIntOrNone(v, "lifetime_flights"));
     e.probeType = OptString(v, "probe_type");
     e.targets = OptStringList(v, "targets", e.id);
     e.satelliteGoal = OptString(v, "satellite_purpose");
@@ -740,6 +741,10 @@ void HardwareCatalog::Validate() const
                 || e.role == HardwareRole::Booster
                 || e.role == HardwareRole::Kicker)) {
             Fail(e.id, "probes, rockets and kickers are consumed on flight");
+        }
+
+        if (e.lifetimeFlights > 0 && e.consumedOnFlight) {
+            Fail(e.id, "lifetime_flights needs consumed_on_flight false");
         }
 
         if (!e.probeType.empty() || !e.targets.empty()

@@ -160,6 +160,8 @@ struct HardwareEntry {
     std::string launchMode = "rocket";
     /** False for vehicles that survive the flight (spaceplanes, stations). */
     bool consumedOnFlight = true;
+    /** Reusable vehicles: flights until the airframe is retired (0 = unlimited). */
+    int lifetimeFlights = 0;
     /** Probe kind: satellite, impact, flyby, orbiter, lander, rover,
      *  sample_return, atmosphere; "" for non-probes. */
     std::string probeType;
