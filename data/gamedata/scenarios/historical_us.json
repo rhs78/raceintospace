@@ -1,0 +1,401 @@
+{
+  "_comment": "Historical US scenario 1955-1963 (stage B1). Built from drafts/historical_us_preview.json; the US programs are the historical ones, the USSR is the classic one (extends CLASSIC). Start values basic = historical (decision 8). The random model is off (no rules). us_human_only: the US side cannot be set to computer in the preferences. Dates (available_from, requires, obsolete_from) are in hardware.json. See doc/fork/historisch-vorschau.md.",
+  "id": "HISTORICAL_US",
+  "name": "HISTORICAL",
+  "description": "Real US programs 1955-1963: Redstone, Juno, Vanguard, Atlas, Explorer, Pioneer, Ranger, Mariner and Mercury, with hardware that becomes available over time. USSR: classic. The US side is for human players only.",
+  "hidden": false,
+  "extends": "CLASSIC",
+  "start_year": 55,
+  "end_year": 63,
+  "us_human_only": true,
+  "start_budget": {
+    "55": 35,
+    "56": 45,
+    "57": 60
+  },
+  "events": [
+    {
+      "id": "NASA_FOUNDED",
+      "side": "US",
+      "year": 58,
+      "season": 1,
+      "budget": 15,
+      "image_card": 76,
+      "text": "THE NATIONAL AERONAUTICS AND SPACE ADMINISTRATION BEGAN OPERATIONS IN OCTOBER. THE NEW CIVILIAN SPACE AGENCY BRINGS THE ARMY, NAVY AND AIR FORCE PROGRAMS TOGETHER AND CONGRESS RAISES THE SPACE PROGRAM BUDGET BY 15 MB."
+    }
+  ],
+  "hardware": {
+    "US": {
+      "probe": [
+        "US.EXPLORER_HIST",
+        "US.VANGUARD_SAT",
+        "US.PIONEER",
+        "US.RANGER_HIST",
+        "US.MARINER"
+      ],
+      "rocket": [
+        "US.REDSTONE",
+        "US.JUNO_I",
+        "US.VANGUARD",
+        "US.ATLAS_D",
+        "US.ATLAS_AGENA",
+        "US.THOR_ABLE",
+        "US.JUNO_II"
+      ],
+      "manned": [
+        "US.MERCURY_HIST"
+      ],
+      "misc": [
+        "US.PHOTO_RECON_HIST"
+      ]
+    },
+    "SV": {
+      "probe": [
+        "SV.SPUTNIK",
+        "SV.COSMOS",
+        "SV.LUNA"
+      ],
+      "rocket": [
+        "SV.R7",
+        "SV.PROTON",
+        "SV.N1",
+        "SV.UR700",
+        "SV.BOOSTERS"
+      ],
+      "manned": [
+        "SV.VOSTOK",
+        "SV.VOSKHOD",
+        "SV.SOYUZ",
+        "SV.LAPOT",
+        "SV.LK700",
+        "SV.LKM",
+        "SV.LK"
+      ],
+      "misc": [
+        "SV.KICKER_A",
+        "SV.KICKER_B",
+        "SV.KICKER_C",
+        "SV.EVA_SUITS",
+        "SV.DOCKING",
+        "SV.PHOTO_RECON"
+      ]
+    }
+  },
+  "start_stats": {
+    "basic": {
+      "US.EXPLORER_HIST": {
+        "safety": 40,
+        "init_cost": 6,
+        "unit_cost": 1,
+        "unit_weight": 6,
+        "max_pay": 0,
+        "rd_cost": 1,
+        "max_rd": 95,
+        "max_safety": 98,
+        "duration": 0
+      },
+      "US.VANGUARD_SAT": {
+        "safety": 45,
+        "init_cost": 4,
+        "unit_cost": 1,
+        "unit_weight": 4,
+        "max_pay": 0,
+        "rd_cost": 1,
+        "max_rd": 95,
+        "max_safety": 98,
+        "duration": 0
+      },
+      "US.PIONEER": {
+        "safety": 25,
+        "init_cost": 20,
+        "unit_cost": 3,
+        "unit_weight": 16,
+        "max_pay": 0,
+        "rd_cost": 2,
+        "max_rd": 85,
+        "max_safety": 90,
+        "duration": 0
+      },
+      "US.RANGER_HIST": {
+        "safety": 25,
+        "init_cost": 28,
+        "unit_cost": 5,
+        "unit_weight": 122,
+        "max_pay": 0,
+        "rd_cost": 3,
+        "max_rd": 82,
+        "max_safety": 88,
+        "duration": 0
+      },
+      "US.MARINER": {
+        "safety": 35,
+        "init_cost": 26,
+        "unit_cost": 5,
+        "unit_weight": 75,
+        "max_pay": 0,
+        "rd_cost": 3,
+        "max_rd": 88,
+        "max_safety": 92,
+        "duration": 0
+      },
+      "US.REDSTONE": {
+        "safety": 25,
+        "init_cost": 12,
+        "unit_cost": 1,
+        "unit_weight": 0,
+        "max_pay": 500,
+        "rd_cost": 1,
+        "max_rd": 88,
+        "max_safety": 96,
+        "duration": 0
+      },
+      "US.JUNO_I": {
+        "safety": 18,
+        "init_cost": 16,
+        "unit_cost": 2,
+        "unit_weight": 0,
+        "max_pay": 7,
+        "rd_cost": 2,
+        "max_rd": 83,
+        "max_safety": 91,
+        "duration": 0
+      },
+      "US.VANGUARD": {
+        "safety": 10,
+        "init_cost": 22,
+        "unit_cost": 2,
+        "unit_weight": 0,
+        "max_pay": 4,
+        "rd_cost": 2,
+        "max_rd": 81,
+        "max_safety": 89,
+        "duration": 0
+      },
+      "US.ATLAS_D": {
+        "safety": 20,
+        "init_cost": 24,
+        "unit_cost": 4,
+        "unit_weight": 0,
+        "max_pay": 500,
+        "rd_cost": 2,
+        "max_rd": 89,
+        "max_safety": 97,
+        "duration": 0
+      },
+      "US.ATLAS_AGENA": {
+        "safety": 16,
+        "init_cost": 46,
+        "unit_cost": 8,
+        "unit_weight": 0,
+        "max_pay": 970,
+        "rd_cost": 3,
+        "max_rd": 88,
+        "max_safety": 96,
+        "duration": 0
+      },
+      "US.MERCURY_HIST": {
+        "safety": 5,
+        "init_cost": 20,
+        "unit_cost": 3,
+        "unit_weight": 500,
+        "max_pay": 0,
+        "rd_cost": 1,
+        "max_rd": 80,
+        "max_safety": 94,
+        "duration": 3
+      },
+      "US.PHOTO_RECON_HIST": {
+        "safety": 55,
+        "init_cost": 0,
+        "unit_cost": 0,
+        "unit_weight": 0,
+        "max_pay": 0,
+        "rd_cost": 0,
+        "max_rd": 0,
+        "max_safety": 99,
+        "duration": 0,
+        "num": 0
+      },
+      "US.THOR_ABLE": {
+        "safety": 16,
+        "init_cost": 22,
+        "unit_cost": 3,
+        "unit_weight": 0,
+        "max_pay": 45,
+        "rd_cost": 2,
+        "max_rd": 83,
+        "max_safety": 91,
+        "duration": 0
+      },
+      "US.JUNO_II": {
+        "safety": 15,
+        "init_cost": 14,
+        "unit_cost": 3,
+        "unit_weight": 0,
+        "max_pay": 17,
+        "rd_cost": 2,
+        "max_rd": 82,
+        "max_safety": 90,
+        "duration": 0
+      }
+    },
+    "historical": {
+      "US.EXPLORER_HIST": {
+        "safety": 40,
+        "init_cost": 6,
+        "unit_cost": 1,
+        "unit_weight": 6,
+        "max_pay": 0,
+        "rd_cost": 1,
+        "max_rd": 95,
+        "max_safety": 98,
+        "duration": 0
+      },
+      "US.VANGUARD_SAT": {
+        "safety": 45,
+        "init_cost": 4,
+        "unit_cost": 1,
+        "unit_weight": 4,
+        "max_pay": 0,
+        "rd_cost": 1,
+        "max_rd": 95,
+        "max_safety": 98,
+        "duration": 0
+      },
+      "US.PIONEER": {
+        "safety": 25,
+        "init_cost": 20,
+        "unit_cost": 3,
+        "unit_weight": 16,
+        "max_pay": 0,
+        "rd_cost": 2,
+        "max_rd": 85,
+        "max_safety": 90,
+        "duration": 0
+      },
+      "US.RANGER_HIST": {
+        "safety": 25,
+        "init_cost": 28,
+        "unit_cost": 5,
+        "unit_weight": 122,
+        "max_pay": 0,
+        "rd_cost": 3,
+        "max_rd": 82,
+        "max_safety": 88,
+        "duration": 0
+      },
+      "US.MARINER": {
+        "safety": 35,
+        "init_cost": 26,
+        "unit_cost": 5,
+        "unit_weight": 75,
+        "max_pay": 0,
+        "rd_cost": 3,
+        "max_rd": 88,
+        "max_safety": 92,
+        "duration": 0
+      },
+      "US.REDSTONE": {
+        "safety": 25,
+        "init_cost": 12,
+        "unit_cost": 1,
+        "unit_weight": 0,
+        "max_pay": 500,
+        "rd_cost": 1,
+        "max_rd": 88,
+        "max_safety": 96,
+        "duration": 0
+      },
+      "US.JUNO_I": {
+        "safety": 18,
+        "init_cost": 16,
+        "unit_cost": 2,
+        "unit_weight": 0,
+        "max_pay": 7,
+        "rd_cost": 2,
+        "max_rd": 83,
+        "max_safety": 91,
+        "duration": 0
+      },
+      "US.VANGUARD": {
+        "safety": 10,
+        "init_cost": 22,
+        "unit_cost": 2,
+        "unit_weight": 0,
+        "max_pay": 4,
+        "rd_cost": 2,
+        "max_rd": 81,
+        "max_safety": 89,
+        "duration": 0
+      },
+      "US.ATLAS_D": {
+        "safety": 20,
+        "init_cost": 24,
+        "unit_cost": 4,
+        "unit_weight": 0,
+        "max_pay": 500,
+        "rd_cost": 2,
+        "max_rd": 89,
+        "max_safety": 97,
+        "duration": 0
+      },
+      "US.ATLAS_AGENA": {
+        "safety": 16,
+        "init_cost": 46,
+        "unit_cost": 8,
+        "unit_weight": 0,
+        "max_pay": 970,
+        "rd_cost": 3,
+        "max_rd": 88,
+        "max_safety": 96,
+        "duration": 0
+      },
+      "US.MERCURY_HIST": {
+        "safety": 5,
+        "init_cost": 20,
+        "unit_cost": 3,
+        "unit_weight": 500,
+        "max_pay": 0,
+        "rd_cost": 1,
+        "max_rd": 80,
+        "max_safety": 94,
+        "duration": 3
+      },
+      "US.PHOTO_RECON_HIST": {
+        "safety": 55,
+        "init_cost": 0,
+        "unit_cost": 0,
+        "unit_weight": 0,
+        "max_pay": 0,
+        "rd_cost": 0,
+        "max_rd": 0,
+        "max_safety": 99,
+        "duration": 0,
+        "num": 0
+      },
+      "US.THOR_ABLE": {
+        "safety": 16,
+        "init_cost": 22,
+        "unit_cost": 3,
+        "unit_weight": 0,
+        "max_pay": 45,
+        "rd_cost": 2,
+        "max_rd": 83,
+        "max_safety": 91,
+        "duration": 0
+      },
+      "US.JUNO_II": {
+        "safety": 15,
+        "init_cost": 14,
+        "unit_cost": 3,
+        "unit_weight": 0,
+        "max_pay": 17,
+        "rd_cost": 2,
+        "max_rd": 82,
+        "max_safety": 90,
+        "duration": 0
+      }
+    }
+  },
+  "random": []
+}

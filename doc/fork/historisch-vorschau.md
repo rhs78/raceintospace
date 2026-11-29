@@ -1,6 +1,6 @@
 # Vorschau Szenario „Historisch“ (nur USA, 1955–1963) – Spielwerte
 
-Stand: 23.11.2026 · Status: **Vorschlag zur Freigabe** (nichts davon wird vom Spiel geladen)
+Stand: 23.11.2026 · Status: Vorschlag, freigegeben und in Phase B1 umgesetzt (siehe „Umsetzungsstand (B1)“ am Ende; der Entwurf selbst wird nicht mehr geladen)
 Datenbasis: `recherche-mercury.md` (Tags [P]/[W]/[M], ⚠ = unsicher), Katalogmodell `hardware-katalog.md`,
 Startwerte-Format aus `data/gamedata/scenarios/classic.json`.
 Maschinenlesbarer Entwurf: `data/gamedata/drafts/historical_us_preview.json`
@@ -127,7 +127,7 @@ die Grenze wird nur als „real“ gelesen (offene Frage 4).
 
 ### 2.5 Verfügbarkeit (`available_from`) und Voraussetzungen (`requires`)
 
-Format `{"year": JJ, "season": 0|1}` (0 = erste Jahreshälfte ⚠ Annahme). Diese Felder werden vom Loader noch nicht gelesen.
+Format `{"year": JJ, "season": 0|1}` (0 = erste Jahreshälfte ⚠ Annahme). Diese Felder liest der Loader seit B1.
 `requires` = Programm muss gestartet sein (Annahme, offene Frage 5).
 
 | Posten | ab | obsolet ab | requires | Begründung |
@@ -323,3 +323,73 @@ Prestige (Obergrenze 180). Klassischer Startwert 1957: 60 MB für beide Seiten.
 Zusätzlich ein Ereignis „Gründung der NASA“ (Okt. 1958) für die USA: einmalig +15 MB Budget
 (analog zum vorhandenen Ereignis „+15“). Für die UdSSR gelten dieselben Startwerte (Fairness);
 deren Budget entwickelt sich wie klassisch über das Prestige.
+
+---
+
+## Umsetzungsstand (B1)
+
+Das Szenario „HISTORICAL“ (`data/gamedata/scenarios/historical_us.json`, Kennung `HISTORICAL_US`) ist spielbar
+und in den Einstellungen wählbar (Feld SCENARIO in den Preferences, Taste `C` bzw. Klick; Reihenfolge
+CLASSIC, HISTORICAL). Der Entwurf `drafts/historical_us_preview.json` ist als überholt markiert und bleibt als
+Wertequelle erhalten. Die UdSSR ist klassisch (das Szenario erweitert `CLASSIC`), Startjahre 1955–1957, Ende 1963.
+
+**Katalog (`hardware.json`)**
+- Neue Felder, vom Lader gelesen und geprüft: `available_from` `{year, season}`, `obsolete_from`, `requires`
+  (Katalog-IDs derselben Seite, müssen gestartet sein, `Num >= 0`). Fehlen die Felder, gibt es keine Grenze
+  (klassisch unverändert). Spieljahr und Halbjahr sind `Data->Year`/`Data->Season` (0 = Frühjahr, 1 = Herbst).
+- Die 14 US-Posten (inkl. Thor-Able und Juno II) stehen am Ende des Katalogs. Wo der Entwurf dieselbe ID wie ein
+  klassischer Posten verwendet, aber andere Inhalte hat (Explorer, Ranger, Mercury, Photo Recon), gibt es eine
+  eigene ID mit Endung `_HIST` (`US.EXPLORER_HIST`, `US.RANGER_HIST`, `US.MERCURY_HIST`, `US.PHOTO_RECON_HIST`);
+  sie zeigen die Bilder des klassischen Vorbilds (Ranger_HIST: die des Surveyor), ohne Legacy-Platz.
+  Der angezeigte Name bleibt EXPLORER, RANGER, MERCURY, PHOTO RECON.
+- Neue Posten haben eigene Bildpfade `images/hw/<id klein>/<art>.png` (Platzhalter, bis Dateien da sind) und neue
+  `anim_id` mit `anim_fallback` auf die Clips des Vorbilds: Vanguard-Satellit `P3`→P0, Pioneer `P4`→P1, Mariner
+  `P5`→P1, Redstone/Vanguard `R7`→R0, Juno I/II und Thor-Able `R8`→R0. Atlas D behält `R0`, Atlas-Agena `R1`.
+  (`R5`/`R6` sind für Rakete+Booster-Kombinationen reserviert.)
+
+**Verhalten**
+- Forschung und Kauf (`rdplex.cpp`): angeboten wird nur, was zum aktuellen Zeitpunkt verfügbar, nicht obsolet ist und
+  dessen `requires` gestartet sind (`IsOffered`). Nicht Angebotenes erscheint nicht; Kategorien ohne Angebot lassen sich
+  nicht anwählen, der Start zeigt die erste Kategorie mit Angebot. Obsolete Hardware kann nicht mehr gekauft oder
+  erforscht werden, vorhandene Stücke bleiben in der Montagehalle nutzbar.
+- Reichweite (`RocketReachAllows`, Entscheidung 1): `suborbital` fliegt nur die beiden suborbitalen Missionen,
+  Raketen ohne Reichweite `translunar`/`interplanetary` nichts außerhalb des LEO-Bereichs (wie bisher, die
+  Cheat-Option `cheat_atlasOnMoon` gilt weiter). In der Montagehalle werden nur passende Fahrzeuge angeboten, der
+  Start-Knopf prüft es ebenfalls. Klassisch ändert sich nichts (Atlas bleibt `orbital`).
+- Ziele (`ProbeMatchesMission`, Entscheidung 2): die Missionsnutzlast einer Sondenmission zeigt nur Sonden, deren
+  `targets` das Ziel der Mission enthalten (Satellit: earth, Mondvorbeiflug/-landung: moon, Venus/Mars/…). Sonden ohne
+  `targets` (klassisch) sind nicht begrenzt. Die Missionsliste der Planung überspringt Missionen, für die die Seite keine
+  passende Sonde hat (`MissionOffered`): historisch gibt es also keinen Mars-, Merkur-, Jupiter- und Saturnvorbeiflug
+  für die USA.
+- Startbudget (Abschnitt 11, Feld `start_budget`): 1955 = 35, 1956 = 45, 1957 = 60 MB je Seite, gesetzt beim Spielstart.
+  Die Untergrenze von 40 MB im Zufallsereignis wird in diesem Szenario auf das Startbudget gesenkt (sonst würden die 35 MB
+  sofort auf 40 steigen).
+- Ereignis „NASA founded“ (Feld `events`, Herbst 1958, nur USA): ersetzt die vorab gezogene Ereigniskarte der Runde
+  durch die Szenariokarte Nr. 115 (+15 MB Budget wie Karte 9/76, englischer Text, Bild der Karte 76). Da die Karte im
+  Spielstand steht, wirkt sie genau einmal.
+- Nur menschliche US-Spieler (Entscheidung 7, Feld `us_human_only`): in den Preferences lässt sich Spieler 1 (USA) in
+  diesem Szenario nicht auf Computer stellen, ein Wechsel des Szenarios stellt ihn auf Mensch zurück, der Start-Knopf
+  lehnt die Kombination ab. Die UdSSR darf Computer sein (ergibt zwei Menschen oder Mensch gegen Computer-UdSSR).
+  Die Autoplay-Läufe umgehen die Preferences und lassen die USA als Computer spielen.
+- Werte: `basic` = `historical` (Entscheidung 8); das Zufallsmodell ist für dieses Szenario leer (`random: []`), es
+  ergibt dieselben Werte wie `basic`.
+
+**Tests** (`test/game/historical_test.cpp`): Verfügbarkeit nach Datum, `requires`, obsolet, Reichweite, Ziele und
+Missionsangebot, Startbudget je Startjahr, NASA-Ereignis (einmalig, nur USA), Laden und Prüfen des Szenarios, Ereignis-
+funktionen auf den kurzen Listen. Goldene Dateien unverändert; angepasst wurden nur Zählungen in
+`hardware_catalog_test.cpp`/`hardware_images_test.cpp` (klassische Posten = mit Legacy-Platz) und die Szenarioliste.
+`tools/autoplay.sh` hat Läufe `historical_us` (Ergebnis `NOEVENT`, wenn das NASA-Ereignis nicht auftritt).
+
+**Offen / bekannte Einschränkungen**
+- Die KI (`aimast.cpp`, `aimis.cpp`, `aipur.cpp`) und einige Auswertungen (`intel.cpp`, Hafenbild, Prestige-Tabellen)
+  arbeiten weiter mit klassischen Positionen. Für fehlende Positionen wurden Schutzabfragen ergänzt (KI kauft/erforscht
+  nur vorhandene, verfügbare Programme; Kapselnummern werden auf die letzte vorhandene begrenzt), die KI-USA spielt
+  im historischen Szenario nur im Autoplay und dort vereinfacht (z. B. Explorer auf Juno I).
+- `requires` verlangt nur „Programm gestartet“ (offene Frage 5 des Entwurfs, Annahme beibehalten); `season` 0/1 für
+  Frühjahr/Herbst, Annahme aus Abschnitt 2.5.
+- Hilfetexte (`help_id`) beschreiben die Klassik-Hardware; Typtexte, Bilder und Clips der neuen Posten sind
+  Platzhalter bzw. Fallbacks (Grafikbedarf: `tools/media/grafik_bedarf.py`).
+- Das Fahrzeug-Auswahlfeld der Montagehalle bietet nicht erreichbare Fahrzeuge nicht an; gibt es keines (z. B. Mondsonde
+  vor Thor-Able), bleibt der Start-Knopf ohne Wirkung. Ein Hinweistext dazu fehlt noch.
+- Bilder/Anim-IDs: je Kategorie sind höchstens 10 Kennungen möglich; Juno I/II und Redstone/Vanguard/Thor-Able teilen
+  sich `R7`/`R8` (eigene Clips später in `seq.json`/`fseq.json`).
