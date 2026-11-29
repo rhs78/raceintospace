@@ -53,6 +53,8 @@ public:
     bool started() const;
     int thrust() const;
     bool translunar() const;
+    /** Whether the reach of the rocket (catalog) allows the mission. */
+    bool canFly(int missionCode, bool beyondOrbitCheat = false) const;
 private:
     int mIndex;
     int mPlayer;
