@@ -490,7 +490,7 @@ BOOST_AUTO_TEST_CASE(old_save_games_are_rejected)
     d->P[0].Cash = 321;
     std::string text = SerializeGameState(*d);
 
-    const std::regex version("\"cereal_class_version\": ?4");
+    const std::regex version("\"cereal_class_version\": ?5");
     std::smatch match;
     BOOST_REQUIRE(std::regex_search(text, match, version));
     // the first one belongs to the Players object

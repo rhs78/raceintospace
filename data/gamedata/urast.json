@@ -1,6 +1,6 @@
 {
     "value0": {
-        "cereal_class_version": 4,
+        "cereal_class_version": 5,
         "BUZZ": {
             "value0": 66,
             "value1": 79,
@@ -612,6 +612,16 @@
                     0,
                     0
                 ],
+                "Index": 0,
+                "Place": 0,
+                "mPlace": 0,
+                "Month": 0,
+                "Year": 0
+            },
+            "value28": {
+                "Add": [6, 0, 0, 0],
+                "Goal": [0, 0],
+                "Points": [0, 0],
                 "Index": 0,
                 "Place": 0,
                 "mPlace": 0,
@@ -4361,7 +4371,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value1": {
                         "Name": "",
@@ -4386,7 +4398,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value2": {
                         "Name": "",
@@ -4411,7 +4425,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     }
                 },
                 "Future": {
@@ -4438,7 +4454,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value1": {
                         "Name": "",
@@ -4463,7 +4481,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value2": {
                         "Name": "",
@@ -4488,7 +4508,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     }
                 },
                 "History": {
@@ -26448,7 +26470,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value1": {
                         "Name": "",
@@ -26473,7 +26497,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value2": {
                         "Name": "",
@@ -26498,7 +26524,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     }
                 },
                 "Future": {
@@ -26525,7 +26553,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value1": {
                         "Name": "",
@@ -26550,7 +26580,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     },
                     "value2": {
                         "Name": "",
@@ -26575,7 +26607,9 @@
                         "Prog": 0,
                         "PCrew": 0,
                         "BCrew": 0,
-                        "Crew": 0
+                        "Crew": 0,
+                        "Template": 0,
+                        "AirLaunch": false
                     }
                 },
                 "History": {
@@ -45026,7 +45060,8 @@
                 "value24": 0,
                 "value25": 0,
                 "value26": 0,
-                "value27": 0
+                "value27": 0,
+                "value28": 0
             },
             "value1": {
                 "value0": 0,
@@ -45056,7 +45091,8 @@
                 "value24": 0,
                 "value25": 0,
                 "value26": 0,
-                "value27": 0
+                "value27": 0,
+                "value28": 0
             }
         },
         "Mile": {

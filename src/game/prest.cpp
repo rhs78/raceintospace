@@ -746,7 +746,7 @@ int AllotPrest(char plr, char mis)
 
     if (death == 1) {
         LOG_DEBUG("death detected, setting all achieved prestige goals to failure");
-        for (int i = 0; i < 28; i++) {
+        for (int i = 0; i < MAXIMUM_PRESTIGE_NUM; i++) {
             if (PVal[i] > 0 && PVal[i] < 4) {
                 PVal[i] = 4;
             }
@@ -894,7 +894,7 @@ int AllotPrest(char plr, char mis)
     }
 
     // TOTAL ALL MISSION FIRSTS
-    for (int i = 0; i < 28; i++) {
+    for (int i = 0; i < MAXIMUM_PRESTIGE_NUM; i++) {
         if (PVal[i] == 1 || (PVal[i] == 2 && other < 3000)) {
             LOG_DEBUG("MissionFirst check succeded for i=%i", i);
             total += Set_Goal(plr, i, 0);
@@ -949,7 +949,7 @@ int AllotPrest(char plr, char mis)
             LOG_DEBUG("total is now %i", total);
         }
 
-        for (int i = 0; i < 28; i++) {
+        for (int i = 0; i < MAXIMUM_PRESTIGE_NUM; i++) {
             if (PVal[i] == 1 || (PVal[i] == 2 && other < 3000)) {
                 total += Set_Goal(plr, i, 0);
             } else if (PVal[i] == 3) {

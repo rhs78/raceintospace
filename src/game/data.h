@@ -109,7 +109,7 @@
 #define MAX_NEWS_PER_PLAYER         MAX_GAME_TURNS      /**< one news card per turn */
 
 #define MAXIMUM_NEWS_EVENTS         (2 * MAX_GAME_TURNS) /**< two event cards per turn */
-#define MAXIMUM_PRESTIGE_NUM        28
+#define MAXIMUM_PRESTIGE_NUM        29
 #define MAX_STEPS                   60
 #define MAX_MISSION_COUNT           300
 #define MAX_REPLAY_ITEMS            (2 * MAX_MISSION_COUNT)
@@ -302,6 +302,10 @@ struct Equipment {
     /** Index of this program in the hardware catalog (hardware.json);
      *  identity and side of the hardware derive from it.  -1 if unset. */
     int16_t CatalogIndex = -1;
+    /** Flights flown by the current airframes (reusable programs, e.g. X-15). */
+    int16_t FlightsUsed = 0;
+    /** Turns the airframes are in maintenance and cannot be planned. */
+    int8_t Maintenance = 0;
 
     template<class Archive>
     void serialize(Archive& ar, uint32_t const version)
@@ -337,6 +341,8 @@ struct Equipment {
         ar(CEREAL_NVP(Damage));
         ar(CEREAL_NVP(DCost));
         ar(CEREAL_NVP(CatalogIndex));
+        ar(CEREAL_NVP(FlightsUsed));
+        ar(CEREAL_NVP(Maintenance));
     }
 
 };
