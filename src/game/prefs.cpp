@@ -653,7 +653,7 @@ int Preferences(int player, PreferencesMode where)
 
             InBox(144, 68, 221, 103);
             WaitForMouseUp();
-            const std::vector<std::string> scenarios = ListScenarios(false);
+            const std::vector<std::string> scenarios = ListScenarios(options.show_test_scenarios != 0);
 
             if (scenarios.size() > 1) {
                 size_t next = 0;

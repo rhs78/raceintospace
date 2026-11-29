@@ -133,6 +133,11 @@ static const struct {
         "\n# GO / NO-GO) when a step fails or a warning alarm sounds."
     },
     {
+        "show_test_scenarios", &options.show_test_scenarios, "%u", 0,
+        "Set to 1 to offer hidden test scenarios (e.g. test_extra with extra"
+        "\n# hardware) in the preferences screen."
+    },
+    {
         "short_training", &options.feat_shorter_advanced_training, "%u", 0,
         "Set to non-zero to shorten Advanced Training duration from 4 to 3 seasons (experimental)."
     },
@@ -483,6 +488,7 @@ void ResetToDefaultOptions()
     // Gameplay aspects
     options.classic = 0;
     options.want_classic_missions = 0;
+    options.show_test_scenarios = 0;
     options.feat_shorter_advanced_training = 0;
     options.feat_female_nauts = 0;
     //Naut Randomize, Nikakd, 10/8/10
