@@ -32,6 +32,7 @@
 #include "options.h"
 #include "pace.h"
 #include "place.h"
+#include "scenario.h"
 #include "state_utils.h"
 
 
@@ -101,8 +102,17 @@ char REvent(char plr)
 
     BuzzData& pData = Data->P[plr];
                 
-    if (pData.Budget < 40) {
-        pData.Budget = 40;
+    // The budget never falls below 40 MB (a scenario with a lower start
+    // budget lowers the floor to that).
+    int budgetFloor = 40;
+    const int scenarioBudget = ScenarioOf(*Data).startBudget(Data->StartYear);
+
+    if (scenarioBudget > 0) {
+        budgetFloor = std::min(budgetFloor, scenarioBudget);
+    }
+
+    if (pData.Budget < budgetFloor) {
+        pData.Budget = budgetFloor;
     }
 
     j = 5; // for Budget over 160
@@ -124,6 +134,14 @@ char REvent(char plr)
     } else {
         std::cerr << "Index out of ntable range: " << index << std::endl;
         return 1;
+    }
+
+    // One-off event of the scenario: a budget change (news text and
+    // picture: see News()).
+    if (const ScenarioEvent* se =
+            ScenarioEventOfCard(*Data, Data->Events[Data->Count])) {
+        pData.Budget += se->budget;
+        return 0;
     }
 
     if (Data->Year <= 60 && Data->Events[Data->Count] > 44) {

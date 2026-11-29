@@ -48,6 +48,7 @@
 #include "mmfile.h"
 #include "news_suq.h"
 #include "pace.h"
+#include "scenario.h"
 #include "sdlhelper.h"
 #include "timeline.h"
 #include "utils.h"
@@ -162,6 +163,16 @@ void OpenNews(char plr, char* buf, int bud)
     //size = (plr == 0) ? 232 : 177;
     
     LoadEventData(plr);
+
+    // The text of a scenario event card.
+    if (const ScenarioEvent* se = ScenarioEventOfCard(*Data, bud)) {
+        if (event.size() <= size_t(bud) + 2) {
+            event.resize(size_t(bud) + 3);
+        }
+
+        event[bud + 2].text = se->text;
+        event[bud + 2].color = 0;
+    }
     
     // News Intro - "GOOD EVENING..."
     strncpy(buf, event[0].text.c_str(), event[0].text.size());
@@ -816,6 +827,13 @@ char ResolveEvent(char plr)
 {
     int ctr = 0;
 
+    // A one-off event of the scenario replaces the drawn card.
+    const int scenarioCard = ScenarioEventCardDue(*Data, plr);
+
+    if (scenarioCard >= 0) {
+        Data->Events[Data->Count] = scenarioCard;
+    }
+
     int bad = REvent(plr);
 
     if (bad) {
@@ -981,6 +999,11 @@ void ShowEvt(char plr, char crd)
     {
         display::AutoPal p(display::graphics.legacyScreen());
         memset(&p.pal[96], 0, 672);
+    }
+
+    // A scenario event shows the picture of a regular card.
+    if (const ScenarioEvent* se = ScenarioEventOfCard(*Data, crd)) {
+        crd = se->imageCard;
     }
 
     // Apparently not all of the news events are associated with the

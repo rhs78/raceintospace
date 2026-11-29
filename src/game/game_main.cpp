@@ -488,6 +488,7 @@ void InitData()
 void MainLoop()
 {
     if (LOAD != 1) {
+        ApplyScenarioStartBudget(*Data);  // start budget of the scenario
         Data->P[0].Cash = Data->P[0].Budget; // INCREMENT BY BUDGET
         Data->P[1].Cash = Data->P[1].Budget;
     }
