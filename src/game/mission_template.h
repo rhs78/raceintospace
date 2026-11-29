@@ -29,7 +29,7 @@ struct MissionTemplate {
     int baseMission = 0;        ///< mission code of the base type
     char durationLevel = 0;     ///< 'A'..'F' or 0 (preset for duration missions)
     int crew = 0;
-    std::vector<std::string> requires;   ///< catalog ids (informational)
+    std::vector<std::string> requiredHardware;   ///< catalog ids (informational)
     bool flown = true;          ///< historically flown or cancelled
     int bonusPrestige = 0;      ///< prestige for a successful flight near the date
     int bonusMonths = 6;        ///< window around the date (months)

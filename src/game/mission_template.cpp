@@ -120,7 +120,7 @@ MissionTemplate ParseTemplate(const Json::Value& v)
                 Fail(t.id, "'requires' holds a non-string");
             }
 
-            t.requires.push_back(r.asString());
+            t.requiredHardware.push_back(r.asString());
         }
     }
 

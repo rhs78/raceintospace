@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_CASE(file_loads_and_validates)
             BOOST_CHECK_LE(m.durationLevel, 'B');  // Mercury: at most B
         }
 
-        for (const std::string& r : m.requires) {
+        for (const std::string& r : m.requiredHardware) {
             BOOST_CHECK_MESSAGE(GetHardwareCatalog().FindById(r) != nullptr,
                                 m.id << ": unknown hardware " << r);
         }
