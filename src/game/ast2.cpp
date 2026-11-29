@@ -158,8 +158,8 @@ void DrawLimbo(char plr, const ProgramPager& pager)
             assert(sizeof(Data->P[plr].Manned[unit].Name) <= 20);
             snprintf(str, sizeof(str), "%s", Data->P[plr].Manned[unit].Name);
             draw_string(201, 101 + 21 * i, str, ALIGN_CENTER);
+            draw_string(181, 107 + 21 * i, "PROGRAM");
         }
-        draw_string(181, 107 + 21 * i, "PROGRAM");
 
         display::graphics.setForegroundColor(11);
         draw_string(257, 107 + 21 * i, "TRAINING");
@@ -528,9 +528,8 @@ void Limbo(char plr)
                     snprintf(str, sizeof(str), "%s",
                              Data->P[plr].Manned[unit].Name);
                     draw_string(201, 101 + 21 * i, str, ALIGN_CENTER);
+                    draw_string(181, 107 + 21 * i, "PROGRAM");
                 }
-
-                draw_string(181, 107 + 21 * i, "PROGRAM");
             }
 
             DrawLimboPages(pager);
