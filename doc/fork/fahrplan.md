@@ -18,3 +18,10 @@ Entscheidungen 29.11.2026:
 - Testpunkte auf dem Mac nach A2, A3 und B.
 
 Parallel (Besitzer): Master-Bilder und -Videos nach `grafik-bedarf.xlsx` / `video-bedarf.xlsx` sammeln, Priorität 1 zuerst.
+
+## Stand 01.12.2026
+
+- A1–A3 erledigt (4d, 4e, 4f mit Grafikanbindung).
+- B erledigt: B1 historisches Szenario, B2 Mercury-Vorlagen, B3 X-15, B4 historische Nachrichten. Probespiel auf dem Mac steht aus.
+- Werkzeuge: `bild_konvertieren.py` kann Bilder für neue Hardware umwandeln; Gemini-Auftrag `gemini-auftrag.xlsx` (43 Bilder).
+- Nächste Phase: C (SDL2, Echtfarben, HD-Grafik, Kontrollzentren), danach Videos.
