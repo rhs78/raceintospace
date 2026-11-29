@@ -115,6 +115,33 @@
       "status": "flown",
       "description": "Chimpanzee, two orbits, 3 h 21 min.",
       "bonus": {"prestige": 1, "within_months": 6}
+    },
+    {
+      "id": "US.X15_HIGH", "name": "X-15 HIGH FLIGHT",
+      "date": {"year": 1959, "month": 9},
+      "base_mission": "HIGH-ALTITUDE FLIGHT", "crew": 1,
+      "requires": ["US.X15"],
+      "status": "flown",
+      "description": "Dropped from a B-52 at 13.7 km, rocket climb, landing on a dry lake.",
+      "bonus": {"prestige": 1, "within_months": 6}
+    },
+    {
+      "id": "US.X15_100KM", "name": "X-15 FLIGHT 90",
+      "date": {"year": 1963, "month": 7},
+      "base_mission": "HIGH-ALTITUDE FLIGHT", "crew": 1,
+      "requires": ["US.X15"],
+      "status": "flown", "goal": "above_100km",
+      "description": "First flight above 100 km: 106.1 km. Dropped from a B-52.",
+      "bonus": {"prestige": 2, "within_months": 6}
+    },
+    {
+      "id": "US.X15_FLT91", "name": "X-15 FLIGHT 91",
+      "date": {"year": 1963, "month": 8},
+      "base_mission": "HIGH-ALTITUDE FLIGHT", "crew": 1,
+      "requires": ["US.X15"],
+      "status": "flown", "goal": "above_100km",
+      "description": "Second flight above 100 km: 108.0 km.",
+      "bonus": {"prestige": 1, "within_months": 6}
     }
   ]
 }

@@ -18,7 +18,12 @@
 #include "data.h"
 #include "endgame.h"
 #include "game_main.h"
+#include "aimis.h"
+#include "aipur.h"
+#include "astros.h"
+#include "crew.h"
 #include "hardware.h"
+#include "mission_template.h"
 #include "options.h"
 #include "pbm.h"
 #include "randomize.h"
@@ -217,6 +222,112 @@ int AutoplayTestProgram(int plr, int program, int missionCode, int duration)
 }
 
 
+void AutoplayHistoricalFlights(int plr)
+{
+    if (!options.autoplay || Data == nullptr || plr != 0) {
+        return;
+    }
+
+    const Scenario& scenario = ScenarioOf(*Data);
+
+    if (!scenario.allTemplates() && scenario.templateIds().empty()) {
+        return;
+    }
+
+    BuzzData& p = Data->P[plr];
+
+    // The AI of the classic positions takes no decisions for the human-only
+    // side: stock what the test flights need (like AutoplayEquipExtras).
+    for (int c : {MANNED_HARDWARE, ROCKET_HARDWARE}) {
+        for (Equipment& e : HardwareList(p, c)) {
+            const HardwareEntry* entry = HardwareInfo(e);
+
+            if (entry == nullptr || !IsOffered(p, e)
+                || entry->role == HardwareRole::Lander
+                || entry->role == HardwareRole::Booster) {
+                continue;
+            }
+
+            if (e.Num < 2) {
+                e.Num = 2;
+            }
+
+            e.Delay = 0;
+            e.Safety = std::max<int>(e.Safety, e.MaxRD);
+            e.MaxSafety = std::max<int>(e.MaxSafety, e.Safety);
+        }
+    }
+
+    if (p.AstroCount < 8 && p.AstroDelay <= 0) {
+        p.Cash = std::max<int>(p.Cash, 60);
+        AIAstroPur(plr);
+    }
+
+    // Assemble and fly the missions of this turn (air launch included).
+    AILaunch(plr);
+
+    // Plan the next turn on a free pad: high-altitude flight, suborbital
+    // or orbital Mercury mission, each with a template.
+    int pad = -1;
+
+    for (int i = 0; i < MAX_MISSIONS; i++) {
+        if (p.LaunchFacility[i] == LAUNCHPAD_OPERATIONAL
+            && p.Future[i].MissionCode == Mission_None) {
+            pad = i;
+            break;
+        }
+    }
+
+    const int kinds[3] = {Mission_HighAltitude, Mission_SubOrbital,
+                          Mission_Earth_Orbital};
+    const int missionCode = kinds[Data->TurnIndex() % 3];
+    int program = 0;
+
+    for (size_t u = 0; pad >= 0 && u < p.Manned.size(); u++) {
+        const Equipment& e = p.Manned[u];
+        const HardwareEntry* entry = HardwareInfo(e);
+
+        if (entry == nullptr || e.Num < 1 || !IsOffered(p, e)) {
+            continue;
+        }
+
+        const std::vector<bool> ok =
+            CapsuleEligibility(plr, missionCode, 1);
+
+        if (u < ok.size() && ok[u] && (missionCode != Mission_HighAltitude
+                                       || AirframeAvailable(e))) {
+            program = int(u) + 1;
+        }
+    }
+
+    // The AI downgrades a mission it has no crew for; that does not know
+    // the air launched mission.
+    if (pad < 0 || program < 1) {
+        return;
+    }
+
+    char prog[2] = {char(program), char(program)};
+    AIFuture(plr, missionCode, pad, prog);
+
+    if (p.Future[pad].MissionCode != missionCode) {
+        ClrFut(plr, pad);   // no crew: the planning was downgraded
+        return;
+    }
+
+    const std::vector<int> offers = TemplatesFor(*Data, missionCode);
+
+    if (!offers.empty()) {
+        p.Future[pad].Template =
+            int16_t(offers[(Data->TurnIndex() / 3) % offers.size()]);
+    }
+
+    AutoplayLog("USA planned mission %d on pad %d%s%s", missionCode, pad,
+                offers.empty() ? "" : " template ",
+                offers.empty() ? ""
+                : TemplateOf(p.Future[pad].Template)->id.c_str());
+}
+
+
 std::string AutoplayHardwareSummary(int plr, const MissionType& mission)
 {
     static const char* const slots[] = {"capsule", "kicker", "lm", "payload",
@@ -264,6 +375,11 @@ void AutoplayLogEnd()
         const int win = FinalScoreWinner();
         AutoplayLog("END: no landing, winner on points: %s; points USA=%d USSR=%d",
                     win < 0 ? "none (tie)" : names[win], usa, ussr);
+    }
+
+    if (Data->Prestige[Prestige_AboveHundredKm].Place != -1) {
+        AutoplayLog("above 100 km: first by %s",
+                    names[(int) Data->Prestige[Prestige_AboveHundredKm].Place & 1]);
     }
 
     AutoplayLog("RESULT OK");

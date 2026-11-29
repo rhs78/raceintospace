@@ -548,6 +548,7 @@ char Set_Goal(char plr, char which, char control)
     case Prestige_Spacewalk:
     case Prestige_MannedDocking:
     case Prestige_WomanInSpace:
+    case Prestige_AboveHundredKm:
         return sum;
 
     default:

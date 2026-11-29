@@ -272,6 +272,17 @@ std::vector<struct mStr> GetMissionData()
 }
 
 
+/** All mission types: the classic ones and those of mission_extra.json. */
+const std::vector<struct mStr>& AllMissionData()
+{
+    if (missionData.empty()) {
+        GetMissionData();
+    }
+
+    return missionData;
+}
+
+
 /* Gets the mission template for the specified mission code.
  *
  * Opens "mission.json" and loads the mission data from the file.

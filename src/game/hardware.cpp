@@ -1393,6 +1393,31 @@ void AirframeFlown(Equipment& program, bool partialFailure, bool destroyed)
 }
 
 
+bool AssembleAirLaunch(int plr, int pad)
+{
+    BuzzData& pData = Data->P[plr];
+    MissionType& mission = pData.Mission[pad];
+
+    if (mission.MissionCode != Mission_HighAltitude || mission.Prog < 1
+        || size_t(mission.Prog) > pData.Manned.size()
+        || !IsAirLaunch(pData.Manned[mission.Prog - 1])) {
+        return false;
+    }
+
+    Equipment& airframe = pData.Manned[mission.Prog - 1];
+
+    if (!AirframeAvailable(airframe)) {
+        return false;
+    }
+
+    mission.Hard[Mission_Capsule] = mission.Prog - 1;
+    mission.Hard[Mission_EVA] = -1;
+    mission.AirLaunch = true;
+    airframe.Spok++;
+    return true;
+}
+
+
 int FlightsLeft(const Equipment& program)
 {
     const HardwareEntry* e = CatalogEntryForEquipment(program);

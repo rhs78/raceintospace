@@ -126,6 +126,13 @@ bool ConsumedOnFlight(const Equipment& program);
  */
 void AirframeFlown(Equipment& program, bool partialFailure, bool destroyed);
 
+/**
+ * Assemble a high-altitude flight on a pad: reserve the airframe of the
+ * mission's program, no rocket.  The mission's hardware must be cleared.
+ * \return false if the airframe is not available.
+ */
+bool AssembleAirLaunch(int plr, int pad);
+
 /** Flights left until the airframe is retired, -1 if unlimited. */
 int FlightsLeft(const Equipment& program);
 int ProgramCrewCapacity(int program);

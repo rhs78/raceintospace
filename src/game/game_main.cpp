@@ -140,7 +140,11 @@ const char* S_Name[] = {
     "REENTRY CORRIDOR",
     "MID-COURSE CORR. BURN",
     "MID-COURSE CORR. BURN",
-    "EARTH ORBITAL INS. BURN"
+    "EARTH ORBITAL INS. BURN",
+    "",                     // 33 (free)
+    "",                     // 34 (free)
+    "DROP FROM B-52",       // 35 'j'
+    "APEX"                  // 36 'k'
 };
 
 LOG_DEFAULT_CATEGORY(LOG_ROOT_CAT)
@@ -679,6 +683,7 @@ restart:                              // ON A LOAD PROG JUMPS TO HERE
 
                 VerifySafety(plr[i] - 2);
                 AIMaster(plr[i] - 2);
+                AutoplayHistoricalFlights(plr[i] - 2);
                 AI_Done(); // Fade Out AI Thinking Screen and Restores Mouse
             }
 
