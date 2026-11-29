@@ -101,15 +101,63 @@ def palette_vorbereiten(original, transparent):
     return pbild, abbildung
 
 
-def konvertieren(eingabe, ziel_rel, daten, ziel_dir, modus, dither, frei_farbe, toleranz):
+def referenz_neue_hardware(daten, ziel_rel):
+    """Fuer neue Hardware ohne Original (images/hw/<id>/<art>.png):
+    Palettenvorlage = klassisches Bild derselben Art und Kategorie,
+    Groesse = Platzhalter derselben Art und Kategorie.
+    Rueckgabe (vorlage_pfad, groesse) oder None."""
+    import json
+    katalog = os.path.join(daten, "gamedata", "hardware.json")
+    if not os.path.isfile(katalog):
+        return None
+    with open(katalog, encoding="utf-8") as f:
+        eintraege = json.load(f)["hardware"]
+    art = kat = seite = None
+    for h in eintraege:
+        for k, v in h.get("images", {}).items():
+            if v == ziel_rel:
+                art, kat, seite = k, h["category"], h["side"]
+    if art is None:
+        return None
+    vorlage = None
+    for h in eintraege:
+        if "legacy" in h and h["category"] == kat and h["side"] == seite:
+            v = h.get("images", {}).get(art)
+            if isinstance(v, str) and os.path.isfile(os.path.join(daten, v)):
+                vorlage = os.path.join(daten, v)
+                break
+    if vorlage is None:
+        return None
+    platzhalter = os.path.join(daten, "images", "placeholder", "%s_%s.png" % (art, kat))
+    if os.path.isfile(platzhalter):
+        ph = Image.open(platzhalter)
+        groesse = ph.size
+        # VAB-Einzelbilder tragen keine Transparenzangabe; der Platzhalter hat
+        # dieselbe Palette und markiert den durchsichtigen Index.
+        if "transparency" in ph.info and "transparency" not in Image.open(vorlage).info:
+            vorlage = platzhalter
+    else:
+        groesse = Image.open(vorlage).size
+    return vorlage, groesse
+
+
+def konvertieren(eingabe, ziel_rel, daten, ziel_dir, modus, dither, frei_farbe, toleranz,
+                 groesse_wunsch=None):
     original_pfad = os.path.join(daten, ziel_rel)
+    groesse_neu = None
+    if not os.path.isfile(original_pfad):
+        ref = referenz_neue_hardware(daten, ziel_rel)
+        if ref is not None:
+            original_pfad, groesse_neu = ref
+            print("Neue Hardware: Palette von %s, Groesse %dx%d"
+                  % (os.path.relpath(original_pfad, daten), groesse_neu[0], groesse_neu[1]))
     if not os.path.isfile(original_pfad):
         raise SystemExit("Original nicht gefunden: %s\n(Pfad relativ zum data-Ordner, z.B. "
                          "images/main_menu.png; Ordner ggf. mit --daten angeben)" % original_pfad)
     original = Image.open(original_pfad)
     if original.mode != "P":
         raise SystemExit("Das Original ist kein Palettenbild (Modus %s): %s" % (original.mode, ziel_rel))
-    groesse = original.size
+    groesse = groesse_wunsch or groesse_neu or original.size
     transparent = transparente_indizes(original)
 
     bild = Image.open(eingabe).convert("RGBA")
@@ -192,7 +240,13 @@ def main():
                     help="Hintergrundfarbe (Standard #FF00FF, Magenta) transparent machen")
     ap.add_argument("--toleranz", type=float, default=60,
                     help="Toleranz fuer --freistellen (RGB-Abstand, Standard 60)")
+    ap.add_argument("--groesse", default=None, metavar="BxH",
+                    help="Zielgroesse erzwingen, z.B. 20x60 (nur fuer VAB-Bilder neuer Hardware noetig)")
     a = ap.parse_args()
+    wunsch = None
+    if a.groesse:
+        b, h = a.groesse.lower().split("x")
+        wunsch = (int(b), int(h))
 
     frei = farbe_lesen(a.freistellen) if a.freistellen else None
     if not os.path.isdir(a.daten):
@@ -210,13 +264,14 @@ def main():
             ziel = os.path.splitext(f)[0].replace("__", "/") + ".png"
             try:
                 konvertieren(os.path.join(a.ordner, f), ziel, a.daten, a.ziel_dir,
-                             a.modus, a.dither, frei, a.toleranz)
+                             a.modus, a.dither, frei, a.toleranz, wunsch)
             except SystemExit as e:
                 print("UEBERSPRUNGEN (%s): %s" % (f, e))
     else:
         if not a.eingabe or not a.ziel:
             ap.error("Bitte EINGABE und ZIEL angeben (oder --ordner nutzen).")
-        konvertieren(a.eingabe, a.ziel, a.daten, a.ziel_dir, a.modus, a.dither, frei, a.toleranz)
+        konvertieren(a.eingabe, a.ziel, a.daten, a.ziel_dir, a.modus, a.dither, frei, a.toleranz,
+                     wunsch)
 
 
 if __name__ == "__main__":
