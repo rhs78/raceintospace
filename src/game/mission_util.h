@@ -7,7 +7,10 @@
 
 bool Equals(const MissionType& m1, const MissionType& m2);
 const char* GetDurationParens(int duration);
+/** The classic mission types (mission.json); the loaded list of all types
+ *  (with those of mission_extra.json) is AllMissionData(). */
 std::vector<mStr> GetMissionData();
+const std::vector<mStr>& AllMissionData();
 mStr GetMissionPlan(int code);
 void DrawMissionName(int val, int posX, int posY, int len);
 bool IsDocking(int mission);

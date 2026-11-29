@@ -109,6 +109,8 @@ struct DecisionScenario {
     std::vector<std::string> fnames;   /**< failure groups; '?' matches any char */
     std::vector<int> codes;            /**< optional fail codes; empty = any */
     std::vector<std::string> classes;  /**< optional "life"/"mission"; empty = any */
+    /** optional mission template ids (mission_templates.json); empty = any mission */
+    std::vector<std::string> templates;
     ScenarioText text;
 };
 
@@ -260,10 +262,13 @@ bool FNameMatches(const std::string& pattern, const std::string& fname);
  * \param kind   "crisis" or "alarm"
  * \param fname  failure group, e.g. "F008"
  * \param code   fail code, or -1 if unknown (alarms)
+ * \param templateId  id of the mission template flown ("" = none); scenarios
+ *                   with a "templates" list match only those
  */
 ScenarioText FindScenario(const DecisionData& d, const std::string& kind,
                           const std::string& fname, int code,
-                          CrisisClass cls);
+                          CrisisClass cls,
+                          const std::string& templateId = "");
 
 // ---------------------------------------------------------------------
 // Per-mission state

@@ -56,6 +56,7 @@ set(game_sources
   mc2.cpp
   mis_c.cpp
   mis_d.cpp
+  mission_template.cpp
   mis_m.cpp
   mission_util.cpp
   mmfile.cpp
@@ -160,6 +161,8 @@ if(BUILD_TESTING)
     ${test_dir}/game/autoplay_test.cpp
     ${test_dir}/game/extra_hardware_test.cpp
     ${test_dir}/game/extra_crew_test.cpp
+    ${test_dir}/game/mission_template_test.cpp
+    ${test_dir}/game/x15_test.cpp
     )
 
   add_executable(game_test ${test_dir}/test_main.cpp ${test_sources} ${game_sources})

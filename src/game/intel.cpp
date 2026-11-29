@@ -453,14 +453,19 @@ int MissionIntelReal(char plr)
     int found = 0;
 
     for (int i = 0; i < MAX_MISSIONS; i++) {
-        if (Data->P[other(plr)].Future[i].MissionCode) {
-            save[found++] = Data->P[other(plr)].Future[i].MissionCode;
+        // Intel knows the classic missions only (not the high-altitude flight).
+        const int future = Data->P[other(plr)].Future[i].MissionCode;
+
+        if (future && future < Mission_HighAltitude) {
+            save[found++] = future;
         }
     }
 
     for (int i = 0; i < MAX_MISSIONS; i++) {
-        if (Data->P[other(plr)].Mission[i].MissionCode) {
-            save[found++] = Data->P[other(plr)].Mission[i].MissionCode;
+        const int current = Data->P[other(plr)].Mission[i].MissionCode;
+
+        if (current && current < Mission_HighAltitude) {
+            save[found++] = current;
         }
     }
 

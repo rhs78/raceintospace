@@ -206,7 +206,7 @@ BOOST_AUTO_TEST_CASE(historical_entries_name_files_or_use_placeholders)
         }
     }
 
-    BOOST_CHECK_EQUAL(own, 10);
+    BOOST_CHECK_EQUAL(own, 11);
 }
 
 BOOST_AUTO_TEST_CASE(placeholders_exist_with_the_size_of_the_kind)

@@ -109,7 +109,7 @@
 #define MAX_NEWS_PER_PLAYER         MAX_GAME_TURNS      /**< one news card per turn */
 
 #define MAXIMUM_NEWS_EVENTS         (2 * MAX_GAME_TURNS) /**< two event cards per turn */
-#define MAXIMUM_PRESTIGE_NUM        28
+#define MAXIMUM_PRESTIGE_NUM        29
 #define MAX_STEPS                   60
 #define MAX_MISSION_COUNT           300
 #define MAX_REPLAY_ITEMS            (2 * MAX_MISSION_COUNT)
@@ -302,6 +302,10 @@ struct Equipment {
     /** Index of this program in the hardware catalog (hardware.json);
      *  identity and side of the hardware derive from it.  -1 if unset. */
     int16_t CatalogIndex = -1;
+    /** Flights flown by the current airframes (reusable programs, e.g. X-15). */
+    int16_t FlightsUsed = 0;
+    /** Turns the airframes are in maintenance and cannot be planned. */
+    int8_t Maintenance = 0;
 
     template<class Archive>
     void serialize(Archive& ar, uint32_t const version)
@@ -337,6 +341,8 @@ struct Equipment {
         ar(CEREAL_NVP(Damage));
         ar(CEREAL_NVP(DCost));
         ar(CEREAL_NVP(CatalogIndex));
+        ar(CEREAL_NVP(FlightsUsed));
+        ar(CEREAL_NVP(Maintenance));
     }
 
 };
@@ -394,6 +400,10 @@ struct MissionType {
     int8_t PCrew;         /**< Primary Crew */
     int8_t BCrew;         /**< Backup Crew */
     int8_t Crew;          /**< Actual Mission Crew */
+    /** Mission template (mission_templates.json): 0 = none, else position + 1. */
+    int16_t Template = 0;
+    /** An air-launched airframe (spaceplane) is assigned instead of a rocket. */
+    bool AirLaunch = false;
 
     template<class Archive>
     void serialize(Archive& ar, uint32_t const version)
@@ -415,9 +425,12 @@ struct MissionType {
         ar(CEREAL_NVP(PCrew));
         ar(CEREAL_NVP(BCrew));
         ar(CEREAL_NVP(Crew));
+        ar(CEREAL_NVP(Template));
+        ar(CEREAL_NVP(AirLaunch));
 
         // SECURITY: Data sanitization
         ASSERT(Month >= 0 && Month < 12);
+        ASSERT(Template >= 0);
         ASSERT(Joint == 0 || Joint == 1);
         ASSERT(part == 0 || part == 1);
         ASSERT(Prog >= 0 && Prog <= MAX_PROGRAM_NUMBER);
@@ -954,9 +967,11 @@ struct Players {
     {
         // Version 3 (stage 4c): dynamic hardware lists.
         // Version 4 (stage 4d): missions refer to hardware by list index
-        // (no rocket/booster/docking module encodings).  Older saves cannot
-        // be converted.
-        if (version < 4) {
+        // (no rocket/booster/docking module encodings).
+        // Version 5 (stage B2/B3): mission templates, air launch, airframe
+        // flights and maintenance, the prestige category above 100 km.
+        // Older saves cannot be converted.
+        if (version < 5) {
             throw SavegameVersionError(
                 "save game version " + std::to_string(version)
                 + " is no longer supported");
@@ -1019,7 +1034,7 @@ struct Players {
     bool IsLastTurn() const { return Year == EndYear && Season == 1; }
 };
 
-CEREAL_CLASS_VERSION(struct Players, 4)
+CEREAL_CLASS_VERSION(struct Players, 5)
 
 struct MisAst {  // This struct will be -1's if empty
     Astros* A;
@@ -1342,6 +1357,7 @@ enum MissionValues {
 
     //"RES HISTORICAL L.L.",  //60
     //"RES DRCT ASCENT L.L.", //61
+    Mission_HighAltitude = 62,  // air launched spaceplane (X-15), stage B3
 };
 
 // Typical
@@ -1525,7 +1541,7 @@ struct AssetData {
 // Errors in these lines mean that the struct is the wrong shape
 #include <boost/static_assert.hpp>
 BOOST_STATIC_ASSERT(sizeof(PrestType) == 16);
-BOOST_STATIC_ASSERT(sizeof(MissionType) == 45);
+BOOST_STATIC_ASSERT(sizeof(MissionType) == 48);
 BOOST_STATIC_ASSERT(sizeof(Astros) == 65);
 BOOST_STATIC_ASSERT(sizeof(PastInfo) == 88);
 BOOST_STATIC_ASSERT(sizeof(MisEval) == 40);

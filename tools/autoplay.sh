@@ -14,7 +14,9 @@
 #
 # Runs of the scenario test_extra must fly the additional rocket, probe and capsule
 # at least once (result NOEXTRA otherwise).  Runs of the scenario
-# historical_us must show the one-off event "NASA founded" (NOEVENT otherwise).
+# historical_us must show the one-off event "NASA founded" (NOEVENT otherwise)
+# and, from the test hook of the stages B2/B3, an X-15 flight (mission code 62)
+# and a mission planned from a template (NOHIST otherwise).
 #
 # Options:
 #   --asan | --no-asan   sanitizer build in build-asan (default) / plain build
@@ -224,6 +226,12 @@ FAILS=0
              && ! grep -aq '^\[autoplay\] event: USA card 115' "$log"; then
             # the one-off event "NASA founded" (Fall 1958) must have fired
             res=NOEVENT
+        elif [[ "$name" == *historical_us* ]] \
+             && ! { grep -aq '^\[autoplay\] mission: USA pad [0-9] code 62 ' "$log" \
+                    && grep -aq '^\[autoplay\] USA planned mission [0-9]* on pad [0-9] template ' "$log"; }; then
+            # the test hook must have flown a high-altitude flight (X-15)
+            # and planned a mission from a template (stages B2/B3)
+            res=NOHIST
         else
             res=OK
         fi

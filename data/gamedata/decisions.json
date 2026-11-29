@@ -39,7 +39,8 @@
     "by_step": {
       "A": 45, "B": 50, "C": 60, "D": 10, "E": 15, "F": 70, "G": 60,
       "H": 70, "I": 65, "J": 40, "K": 20, "L": 35, "M": 65, "N": 45,
-      "O": 45, "P": 70, "Q": 55, "R": 45, "S": 40, "T": 15, "U": 70
+      "O": 45, "P": 70, "Q": 55, "R": 45, "S": 40, "T": 15, "U": 70,
+      "j": 80, "k": 40
     }
   },
 
@@ -66,6 +67,42 @@
   },
 
   "scenarios": [
+    {
+      "id": "mr4_hatch",
+      "kind": "crisis",
+      "fnames": ["F?04"],
+      "templates": ["US.MR4"],
+      "title": "HATCH FIRES EARLY",
+      "text": "THE EXPLOSIVE HATCH FIRES EARLY AFTER LANDING, AS ON MERCURY-REDSTONE 4. THE CAPSULE MAY BE LOST. ABORT, OR WORK THE PROBLEM?"
+    },
+    {
+      "id": "x15_drop",
+      "kind": "crisis",
+      "fnames": ["F435"],
+      "title": "CARRIER RELEASE PROBLEM",
+      "text": "THE X-15 DOES NOT RELEASE CLEANLY FROM THE B-52. ABORT AND LAND WITH THE CARRIER, OR WORK THE PROBLEM?"
+    },
+    {
+      "id": "x15_engine",
+      "kind": "crisis",
+      "fnames": ["F400"],
+      "title": "ENGINE TROUBLE AFTER DROP",
+      "text": "THE ROCKET ENGINE MISBEHAVES AFTER IGNITION. EJECTION SEATS WORK ONLY AT LOW ALTITUDE. ABORT, OR WORK THE PROBLEM?"
+    },
+    {
+      "id": "x15_apex",
+      "kind": "crisis",
+      "fnames": ["F436"],
+      "title": "ATTITUDE CONTROL AT APEX",
+      "text": "THE X-15 IS NEAR THE TOP OF ITS CLIMB AND ATTITUDE CONTROL FAILS. ABORT WITH AN EMERGENCY LANDING, OR WORK THE PROBLEM?"
+    },
+    {
+      "id": "x15_reentry",
+      "kind": "crisis",
+      "fnames": ["F403"],
+      "title": "TROUBLE ON THE GLIDE HOME",
+      "text": "THE AIRFRAME OR ITS CONTROLS FAIL DURING REENTRY AND GLIDE. ABORT WITH AN EMERGENCY LANDING, OR WORK THE PROBLEM?"
+    },
     {
       "id": "ma6_heat_shield",
       "kind": "alarm",

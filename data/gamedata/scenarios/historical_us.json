@@ -7,6 +7,7 @@
   "extends": "CLASSIC",
   "start_year": 55,
   "end_year": 63,
+  "mission_templates": "all",
   "us_human_only": true,
   "start_budget": {
     "55": 35,
@@ -43,7 +44,8 @@
         "US.JUNO_II"
       ],
       "manned": [
-        "US.MERCURY_HIST"
+        "US.MERCURY_HIST",
+        "US.X15"
       ],
       "misc": [
         "US.PHOTO_RECON_HIST"
@@ -204,6 +206,17 @@
         "max_safety": 94,
         "duration": 3
       },
+      "US.X15": {
+        "safety": 40,
+        "init_cost": 15,
+        "unit_cost": 4,
+        "unit_weight": 300,
+        "max_pay": 0,
+        "rd_cost": 2,
+        "max_rd": 75,
+        "max_safety": 90,
+        "duration": 0
+      },
       "US.PHOTO_RECON_HIST": {
         "safety": 55,
         "init_cost": 0,
@@ -360,6 +373,17 @@
         "max_rd": 80,
         "max_safety": 94,
         "duration": 3
+      },
+      "US.X15": {
+        "safety": 40,
+        "init_cost": 15,
+        "unit_cost": 4,
+        "unit_weight": 300,
+        "max_pay": 0,
+        "rd_cost": 2,
+        "max_rd": 75,
+        "max_safety": 90,
+        "duration": 0
       },
       "US.PHOTO_RECON_HIST": {
         "safety": 55,

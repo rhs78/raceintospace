@@ -21,6 +21,7 @@
 // This file handles Prestige.
 
 #include "prest.h"
+#include "mission_template.h"
 
 #include <algorithm>
 #include <cassert>
@@ -547,6 +548,7 @@ char Set_Goal(char plr, char which, char control)
     case Prestige_Spacewalk:
     case Prestige_MannedDocking:
     case Prestige_WomanInSpace:
+    case Prestige_AboveHundredKm:
         return sum;
 
     default:
@@ -745,7 +747,7 @@ int AllotPrest(char plr, char mis)
 
     if (death == 1) {
         LOG_DEBUG("death detected, setting all achieved prestige goals to failure");
-        for (int i = 0; i < 28; i++) {
+        for (int i = 0; i < MAXIMUM_PRESTIGE_NUM; i++) {
             if (PVal[i] > 0 && PVal[i] < 4) {
                 PVal[i] = 4;
             }
@@ -893,7 +895,7 @@ int AllotPrest(char plr, char mis)
     }
 
     // TOTAL ALL MISSION FIRSTS
-    for (int i = 0; i < 28; i++) {
+    for (int i = 0; i < MAXIMUM_PRESTIGE_NUM; i++) {
         if (PVal[i] == 1 || (PVal[i] == 2 && other < 3000)) {
             LOG_DEBUG("MissionFirst check succeded for i=%i", i);
             total += Set_Goal(plr, i, 0);
@@ -948,7 +950,7 @@ int AllotPrest(char plr, char mis)
             LOG_DEBUG("total is now %i", total);
         }
 
-        for (int i = 0; i < 28; i++) {
+        for (int i = 0; i < MAXIMUM_PRESTIGE_NUM; i++) {
             if (PVal[i] == 1 || (PVal[i] == 2 && other < 3000)) {
                 total += Set_Goal(plr, i, 0);
             } else if (PVal[i] == 3) {
@@ -1149,6 +1151,15 @@ int Update_Prestige_Data(char plr, char mis, int code)
                                     : AllotPrest(plr, mis);     // Manned Prestige
 
     total -= pNeg[plr][mis] * 3;
+
+    // Mission template: small bonus for a faultless flight near the
+    // historical date (doc/fork/spez-b2-b3.md, decision 1).
+    if (MaxFail() == 1) {
+        total += TemplateBonusPoints(Data->P[plr].Mission[mis].Template,
+                                     Data->Year,
+                                     Data->P[plr].Mission[mis].Month);
+    }
+
     LOG_DEBUG("total change in prestige written to history: %i", total);
     Data->P[plr].History[Data->P[plr].PastMissionCount].Prestige = total;
 

@@ -24,6 +24,7 @@
 #include "game_main.h"
 #include "gr.h"
 #include "mc.h"
+#include "mission_template.h"
 #include "options.h"
 #include "pace.h"
 #include "sdlhelper.h"
@@ -32,6 +33,20 @@
 LOG_DEFAULT_CATEGORY(mission)
 
 // from mis_m.cpp
+extern char MPad;
+
+/** Id of the mission template of the mission being flown ("" if none). */
+static std::string FlownTemplateId(int plr)
+{
+    if (Data == nullptr || plr < 0 || plr >= NUM_PLAYERS) {
+        return "";
+    }
+
+    const MissionTemplate* t =
+        TemplateOf(Data->P[plr].Mission[(int)MPad].Template);
+    return t ? t->id : std::string();
+}
+
 #define F_INJ 1
 void F_IRCrew(char mode, Astros* Guy);
 
@@ -49,7 +64,8 @@ DecisionData DefaultDecisionData()
         {'A', 25}, {'B', 50}, {'C', 60}, {'D', 10}, {'E', 15}, {'F', 70},
         {'G', 60}, {'H', 70}, {'I', 65}, {'J', 40}, {'K', 20}, {'L', 35},
         {'M', 65}, {'N', 45}, {'O', 45}, {'P', 70}, {'Q', 55}, {'R', 45},
-        {'S', 40}, {'T', 15}, {'U', 70}
+        {'S', 40}, {'T', 15}, {'U', 70},
+        {'j', 80}, {'k', 40}   // air launch drop, apex (stage B3)
     };
     d.abortSystems = {
         {"escape_tower", {70, -1, 0, true, "ESCAPE TOWER"}},
@@ -239,6 +255,7 @@ bool ParseDecisionData(const std::string& json, DecisionData& out,
             ReadString(item, "kind", s.kind);
             s.fnames = ReadStringList(item, "fnames");
             s.classes = ReadStringList(item, "classes");
+            s.templates = ReadStringList(item, "templates");
 
             if (item["codes"].isArray()) {
                 for (const auto& c : item["codes"]) {
@@ -600,7 +617,7 @@ static const char* ClassName(CrisisClass c)
 
 ScenarioText FindScenario(const DecisionData& d, const std::string& kind,
                           const std::string& fname, int code,
-                          CrisisClass cls)
+                          CrisisClass cls, const std::string& templateId)
 {
     const DecisionScenario* best = nullptr;
     int bestScore = -1;
@@ -624,6 +641,15 @@ ScenarioText FindScenario(const DecisionData& d, const std::string& kind,
         }
 
         int score = 1;
+
+        if (!s.templates.empty()) {
+            if (std::find(s.templates.begin(), s.templates.end(), templateId)
+                == s.templates.end()) {
+                continue;
+            }
+
+            score += 4;
+        }
 
         if (!s.codes.empty()) {
             if (std::find(s.codes.begin(), s.codes.end(), code) == s.codes.end()) {
@@ -1040,7 +1066,7 @@ CrisisOutcome OfferCrisis(const CrisisRequest& req)
 
     ScenarioText scenario = FindScenario(data, "crisis", step.FName,
                                          req.fail ? req.fail->code : -1,
-                                         req.cls);
+                                         req.cls, FlownTemplateId(req.plr));
 
     // Show the concrete failure from fails.json first, then the
     // (historical or generic) crisis text.
@@ -1111,7 +1137,8 @@ AlarmOption OfferAlarm(char plr, const MisEval& step, int dice, int safety,
 
     AlarmOption hint = AlarmHint(p, problem, step.asf, Roll100());
     ScenarioText scenario = FindScenario(data, "alarm", step.FName, -1,
-                                         CrisisClass::Minor);
+                                         CrisisClass::Minor,
+                                         FlownTemplateId(plr));
 
     std::vector<UiOption> opts;
     opts.push_back({"GO", 'G', "THE ROLL STANDS", true});

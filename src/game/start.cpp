@@ -43,6 +43,7 @@
 #include "pace.h"
 #include "prest.h"
 #include "timeline.h"
+#include "mission_template.h"
 
 
 void AssignMissionName(int plr, int pad);
@@ -275,6 +276,12 @@ void AssignMissionName(int plr, int pad)
     }
     
     std::string name = std::string{equip->Name} + " " + RomanNumeral(equip->Code + 1);
+
+    // A mission template gives the mission its own name.
+    if (const MissionTemplate* t = TemplateOf(mission.Template)) {
+        name = t->name;
+    }
+
     strncpy(&mission.Name[0], name.c_str(), sizeof(mission.Name) - 1);
     if (mission.MissionCode != Mission_None 
         && !(mission.Joint && mission.Prog == 0))
@@ -908,6 +915,10 @@ void UpdateHardTurn(int plr)
             }
 
             e.Spok = 0;
+
+            if (e.Maintenance > 0) {
+                e.Maintenance--;
+            }
         }
     }
 }

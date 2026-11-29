@@ -6346,5 +6346,56 @@
       "BACKSPACE  BACK ONE CHARACTER",
       "ESCAPE      DONE WRITING"
     ]
+  },
+  {
+    "Code": "I362",
+    "description": [
+      "; Longest Line:                      ",
+      ";xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "%11:0",
+      ".011",
+      "HIGH-ALTITUDE FLIGHT",
+      ".005",
+      "A ROCKET PLANE IS DROPPED FROM A",
+      "B-52 CARRIER AND CLIMBS ON ITS OWN",
+      "ENGINE. NO ROCKET IS NEEDED.",
+      "",
+      "THE AIRFRAME FLIES AGAIN AFTER THE",
+      "MISSION. AFTER A PARTIAL FAILURE IT",
+      "IS IN MAINTENANCE FOR ONE TURN.",
+      "",
+      "EJECTION SEATS WORK ONLY AT LOW",
+      "ALTITUDE. HIGHER UP THE ONLY ABORT",
+      "IS AN EMERGENCY LANDING."
+    ]
+  },
+  {
+    "Code": "I363",
+    "description": [
+      "; Longest Line:                      ",
+      ";xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "%03:0",
+      ".011",
+      "AIRFRAME READY",
+      ".005",
+      "THE SPACEPLANE IS MATED TO ITS",
+      "B-52 CARRIER. NO ROCKET IS NEEDED",
+      "FOR THIS MISSION."
+    ]
+  },
+  {
+    "Code": "I364",
+    "description": [
+      "; Longest Line:                      ",
+      ";xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "%04:0",
+      ".011",
+      "NO AIRFRAME AVAILABLE",
+      ".005",
+      "THERE IS NO SPACEPLANE FOR THIS",
+      "MISSION. IT IS IN MAINTENANCE, OR",
+      "ALL AIRFRAMES ARE ASSIGNED OR",
+      "RETIRED. BUY A NEW ONE."
+    ]
   }
 ]}

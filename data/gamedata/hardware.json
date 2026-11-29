@@ -2737,6 +2737,43 @@
         }
       },
       "anim_fallback": "R0"
+    },
+    {
+      "id": "US.X15",
+      "side": "US",
+      "category": "manned",
+      "role": "spaceplane",
+      "name": "X-15",
+      "type_label": "SPACEPLANE",
+      "crew": 1,
+      "abort_system": "ejection_seats",
+      "unit_weight": 300,
+      "max_payload": 0,
+      "duration_days": 1,
+      "reach": "suborbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "launch_mode": "air_launch",
+      "consumed_on_flight": false,
+      "lifetime_flights": 10,
+      "anim_id": "C7",
+      "images": {
+        "rd": "images/hw/us.x15/rd.png",
+        "liftoff": "images/hw/us.x15/liftoff.png",
+        "vab": "images/hw/us.x15/vab.png",
+        "mhist": "images/hw/us.x15/mhist.png",
+        "intel": "images/hw/us.x15/intel.png"
+      },
+      "help_id": "i217",
+      "max_future_duration": 1,
+      "max_plan_days": 1,
+      "max_min_equipment": 1,
+      "available_from": {
+        "year": 59,
+        "season": 0
+      },
+      "anim_fallback": "C0"
     }
   ]
 }

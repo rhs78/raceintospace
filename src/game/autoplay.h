@@ -60,6 +60,17 @@ void AutoplayEquipExtras(int plr);
 int AutoplayTestProgram(int plr, int program, int missionCode, int duration);
 
 /**
+ * Test hook (stages B2/B3): in autoplay of a scenario with mission
+ * templates the AI plans, on a free pad for the next turn, alternately a
+ * high-altitude flight of the X-15 (the airframe program is stocked if
+ * the scenario offers it) and a Mercury mission from a template.  So the
+ * human paths of both features (planning data, air launch assembly,
+ * airframe wear, template names and bonus) run headless.  Does nothing
+ * outside autoplay and for scenarios without templates.
+ */
+void AutoplayHistoricalFlights(int plr);
+
+/**
  * "rocket=.. payload=.." description of the hardware of a mission, for the
  * log.
  */

@@ -1309,13 +1309,20 @@ void AIFuture(char plr, char mis, char pad, char* prog)
                 launch.PCrew = 0;
                 launch.BCrew = 0;
 
+                if (launch.MissionCode == Mission_HighAltitude) {
+                    // The air launched flight has no unmanned counterpart.
+                    launch.MissionCode = Mission_None;
+                    launch.Prog = 0;
+                    return;
+                }
+
                 Downgrader::Options options = LoadJsonDowngrades("DOWNGRADES.JSON");
                 Downgrader replace{launch, options};
                 char mcode = -1;
 
                 //  Find a mission that can be flown unmanned
                 try {
-                    std::vector<mStr> missionData = GetMissionData();
+                    const std::vector<mStr>& missionData = AllMissionData();
 
                     while (mcode < 0) {
                         std::string cName = missionData.at(replace.current().MissionCode).Name;
@@ -1499,7 +1506,18 @@ void AILaunch(char plr)
         }
 
         if (PlannedMission.MissionCode == Mission_None || PlannedMission.part != 0) continue;
-        
+
+        // High-altitude flights (air launch) need no rocket.
+        if (PlannedMission.MissionCode == Mission_HighAltitude) {
+            ClearMissionHardware(PlannedMission);
+
+            if (!AssembleAirLaunch(plr, i)) {
+                ScrubMission(plr, i);
+            }
+
+            continue;
+        }
+
         whe[0] = whe[1] = -1;
 
         if (PlannedMission.Joint == 1) {

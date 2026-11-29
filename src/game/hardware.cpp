@@ -588,6 +588,21 @@ bool ProbeMatchesMission(const HardwareEntry& probe, int missionCode)
  */
 bool MissionOffered(int player, int missionCode)
 {
+    if (missionCode == Mission_HighAltitude) {
+        // Needs a started airframe program that is offered now.
+        if (Data == nullptr) {
+            return false;
+        }
+
+        for (const Equipment& e : Data->P[player].Manned) {
+            if (e.Num >= 0 && IsAirLaunch(e) && IsOffered(Data->P[player], e)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     if (Data == nullptr || missionCode <= Mission_None
         || HardwareList(Data->P[player], PROBE_HARDWARE).empty()) {
         return true;
@@ -790,13 +805,14 @@ void ClearMissionHardware(MissionType& mission)
 
     mission.DockingModule = -1;
     mission.Booster = false;
+    mission.AirLaunch = false;
 }
 
 
 /** Whether a rocket (and with it the payload) is assigned to a mission. */
 bool HasLaunchVehicle(const MissionType& mission)
 {
-    return mission.Hard[Mission_Rocket] >= 0;
+    return mission.Hard[Mission_Rocket] >= 0 || mission.AirLaunch;
 }
 
 
@@ -983,6 +999,19 @@ CapsuleEligibility(int plr, int missionCode, int futureDuration)
         }
 
         bool allowed = true;
+
+        // High-altitude flights are flown by air launched airframes only,
+        // and these fly nothing else; an airframe in maintenance is not
+        // available.
+        if ((missionCode == Mission_HighAltitude) != (e->launchMode == "air_launch")) {
+            allowed = false;
+        }
+
+        if (e->launchMode == "air_launch" && Data != nullptr
+            && i < int(Data->P[plr].Manned.size())
+            && Data->P[plr].Manned[i].Maintenance > 0) {
+            allowed = false;
+        }
 
         // Lunar missions need a capsule that reaches the Moon.
         if (plan.Lun == 1 && e->reach != "translunar"
@@ -1309,6 +1338,94 @@ bool IsDirectAscentCapsule(const Equipment& program)
 
 
 /** Whether the program is a capsule with a crew of one. */
+bool IsAirLaunch(const Equipment& program)
+{
+    const HardwareEntry* e = CatalogEntryForEquipment(program);
+    return e != nullptr && e->launchMode == "air_launch";
+}
+
+
+bool AirframeAvailable(const Equipment& program)
+{
+    return program.Num - program.Spok > 0 && program.Maintenance <= 0;
+}
+
+
+bool ConsumedOnFlight(const Equipment& program)
+{
+    const HardwareEntry* e = CatalogEntryForEquipment(program);
+    return e == nullptr || e->consumedOnFlight;
+}
+
+
+void AirframeFlown(Equipment& program, bool partialFailure, bool destroyed)
+{
+    const HardwareEntry* e = CatalogEntryForEquipment(program);
+
+    if (e == nullptr || e->consumedOnFlight) {
+        return;
+    }
+
+    if (destroyed) {
+        // Lost with the pilot: only now the airframe is consumed.
+        if (program.Num > 0) {
+            program.Num--;
+        }
+
+        program.FlightsUsed = 0;
+        return;
+    }
+
+    program.FlightsUsed++;
+
+    if (partialFailure) {
+        program.Maintenance = 2;   // one turn without the airframe
+    }
+
+    if (e->lifetimeFlights > 0 && program.FlightsUsed >= e->lifetimeFlights) {
+        // Retired; a replacement has to be bought.
+        if (program.Num > 0) {
+            program.Num--;
+        }
+
+        program.FlightsUsed = 0;
+    }
+}
+
+
+bool AssembleAirLaunch(int plr, int pad)
+{
+    BuzzData& pData = Data->P[plr];
+    MissionType& mission = pData.Mission[pad];
+
+    if (mission.MissionCode != Mission_HighAltitude || mission.Prog < 1
+        || size_t(mission.Prog) > pData.Manned.size()
+        || !IsAirLaunch(pData.Manned[mission.Prog - 1])) {
+        return false;
+    }
+
+    Equipment& airframe = pData.Manned[mission.Prog - 1];
+
+    if (!AirframeAvailable(airframe)) {
+        return false;
+    }
+
+    mission.Hard[Mission_Capsule] = mission.Prog - 1;
+    mission.Hard[Mission_EVA] = -1;
+    mission.AirLaunch = true;
+    airframe.Spok++;
+    return true;
+}
+
+
+int FlightsLeft(const Equipment& program)
+{
+    const HardwareEntry* e = CatalogEntryForEquipment(program);
+    return (e == nullptr || e->lifetimeFlights <= 0) ? -1
+           : e->lifetimeFlights - program.FlightsUsed;
+}
+
+
 bool IsOneManCapsule(const Equipment& program)
 {
     const HardwareEntry* e = CatalogEntryForEquipment(program);

@@ -212,6 +212,7 @@ void ClrFut(char plr, char pad)
         other_launch.Duration = 0;
         other_launch.Joint = 0;
         other_launch.Men = 0;
+        other_launch.Template = 0;
         other_launch.MissionCode = Mission_None;
     }
 
@@ -220,6 +221,7 @@ void ClrFut(char plr, char pad)
     launch.Men = 0;
     launch.Duration = 0;
     launch.Joint = 0;
+    launch.Template = 0;
     launch.MissionCode = Mission_None;
 }
 

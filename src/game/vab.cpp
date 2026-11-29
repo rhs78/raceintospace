@@ -1348,6 +1348,13 @@ void VAB(char plr)
         // Clear mission hardware
         ClearMissionHardware(mission);
 
+        // An air launched airframe needs no rocket: it is assembled
+        // without the VAB screen (stage B3).
+        if (mcode == Mission_HighAltitude) {
+            Help(AssembleAirLaunch(plr, mis) ? "i363" : "i364");
+            continue;
+        }
+
         BuildVAB(plr, mis, 0, 0, 0);  // now holds the mission info
         Vehicle rocket = rocketList.start();
 
