@@ -394,6 +394,10 @@ struct MissionType {
     int8_t PCrew;         /**< Primary Crew */
     int8_t BCrew;         /**< Backup Crew */
     int8_t Crew;          /**< Actual Mission Crew */
+    /** Mission template (mission_templates.json): 0 = none, else position + 1. */
+    int16_t Template = 0;
+    /** An air-launched airframe (spaceplane) is assigned instead of a rocket. */
+    bool AirLaunch = false;
 
     template<class Archive>
     void serialize(Archive& ar, uint32_t const version)
@@ -415,9 +419,12 @@ struct MissionType {
         ar(CEREAL_NVP(PCrew));
         ar(CEREAL_NVP(BCrew));
         ar(CEREAL_NVP(Crew));
+        ar(CEREAL_NVP(Template));
+        ar(CEREAL_NVP(AirLaunch));
 
         // SECURITY: Data sanitization
         ASSERT(Month >= 0 && Month < 12);
+        ASSERT(Template >= 0);
         ASSERT(Joint == 0 || Joint == 1);
         ASSERT(part == 0 || part == 1);
         ASSERT(Prog >= 0 && Prog <= MAX_PROGRAM_NUMBER);
@@ -954,9 +961,11 @@ struct Players {
     {
         // Version 3 (stage 4c): dynamic hardware lists.
         // Version 4 (stage 4d): missions refer to hardware by list index
-        // (no rocket/booster/docking module encodings).  Older saves cannot
-        // be converted.
-        if (version < 4) {
+        // (no rocket/booster/docking module encodings).
+        // Version 5 (stage B2/B3): mission templates, air launch, airframe
+        // flights and maintenance, the prestige category above 100 km.
+        // Older saves cannot be converted.
+        if (version < 5) {
             throw SavegameVersionError(
                 "save game version " + std::to_string(version)
                 + " is no longer supported");
@@ -1019,7 +1028,7 @@ struct Players {
     bool IsLastTurn() const { return Year == EndYear && Season == 1; }
 };
 
-CEREAL_CLASS_VERSION(struct Players, 4)
+CEREAL_CLASS_VERSION(struct Players, 5)
 
 struct MisAst {  // This struct will be -1's if empty
     Astros* A;

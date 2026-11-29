@@ -519,6 +519,26 @@ Scenario Scenario::FromJsonText(const std::string& text,
                          && doc["us_human_only"].asBool();
     }
 
+    if (doc.isMember("mission_templates")) {
+        const Json::Value& mt = doc["mission_templates"];
+        s.mTemplateIds.clear();
+        s.mAllTemplates = false;
+
+        if (mt.isString() && mt.asString() == "all") {
+            s.mAllTemplates = true;
+        } else if (mt.isArray()) {
+            for (const Json::Value& t : mt) {
+                if (!t.isString()) {
+                    Fail(id, "'mission_templates' holds a non-string");
+                }
+
+                s.mTemplateIds.push_back(t.asString());
+            }
+        } else {
+            Fail(id, "'mission_templates' must be \"all\" or an array");
+        }
+    }
+
     if (doc.isMember("start_budget")) {
         const Json::Value& sb = doc["start_budget"];
 

@@ -56,6 +56,7 @@ set(game_sources
   mc2.cpp
   mis_c.cpp
   mis_d.cpp
+  mission_template.cpp
   mis_m.cpp
   mission_util.cpp
   mmfile.cpp

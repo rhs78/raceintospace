@@ -11,6 +11,7 @@
  * catalog.  See the files in data/gamedata/scenarios and doc/fork/hardware-katalog.md.
  */
 
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -142,6 +143,21 @@ public:
 
     const std::vector<ScenarioEvent>& events() const { return mEvents; }
 
+    /**
+     * Is the mission template (mission_templates.json id) offered in the
+     * planning screen?  The scenario lists them in "mission_templates"
+     * (ids or "all"); none by default.
+     */
+    bool offersTemplate(const std::string& id) const
+    {
+        return mAllTemplates
+               || std::find(mTemplateIds.begin(), mTemplateIds.end(), id)
+               != mTemplateIds.end();
+    }
+
+    const std::vector<std::string>& templateIds() const { return mTemplateIds; }
+    bool allTemplates() const { return mAllTemplates; }
+
 private:
     std::string mId;
     std::string mName;
@@ -156,6 +172,8 @@ private:
     bool mUsHumanOnly = false;
     std::map<int, int> mStartBudget;   ///< start year -> budget
     std::vector<ScenarioEvent> mEvents;
+    std::vector<std::string> mTemplateIds;
+    bool mAllTemplates = false;
 };
 
 /** Id of the scenario used when none is selected. */

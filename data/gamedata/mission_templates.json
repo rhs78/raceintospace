@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "_comment": "Named mission templates (doc/fork/spez-b2-b3.md). A template is a name, a text and a preset on an existing mission type. The scenario lists the ids it offers in 'mission_templates'. 'date.month' 0 = month not known. 'bonus' is the prestige for a successful flight within 'within_months' of the date. Facts from doc/fork/recherche-mercury.md.",
+  "templates": [
+    {
+      "id": "US.MR3", "name": "MR-3 FREEDOM 7",
+      "date": {"year": 1961, "month": 5},
+      "base_mission": "MANNED SUBORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.REDSTONE"],
+      "status": "flown",
+      "description": "First American in space. 15 min 28 s, 5 min 16 s weightless.",
+      "bonus": {"prestige": 2, "within_months": 6}
+    },
+    {
+      "id": "US.MR4", "name": "MR-4 LIBERTY BELL 7",
+      "date": {"year": 1961, "month": 7},
+      "base_mission": "MANNED SUBORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.REDSTONE"],
+      "status": "flown",
+      "description": "Hatch fired early; capsule lost. Pilot almost drowned.",
+      "bonus": {"prestige": 2, "within_months": 6}
+    },
+    {
+      "id": "US.MR5", "name": "MR-5 (CANCELLED)",
+      "date": {"year": 1961, "month": 0},
+      "base_mission": "MANNED SUBORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.REDSTONE"],
+      "status": "unflown",
+      "description": "Planned third manned suborbital flight. Cancelled in August 1961."
+    },
+    {
+      "id": "US.MR6", "name": "MR-6 (CANCELLED)",
+      "date": {"year": 1961, "month": 0},
+      "base_mission": "MANNED SUBORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.REDSTONE"],
+      "status": "unflown",
+      "description": "Planned fourth suborbital flight. Cancelled before MR-4 flew."
+    },
+    {
+      "id": "US.MA6", "name": "MA-6 FRIENDSHIP 7",
+      "date": {"year": 1962, "month": 2},
+      "base_mission": "MANNED EARTH ORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.ATLAS_D"],
+      "status": "flown",
+      "description": "First American orbital flight, 3 orbits, 4 h 55 min. Heat-shield warning.",
+      "bonus": {"prestige": 2, "within_months": 6}
+    },
+    {
+      "id": "US.MA7", "name": "MA-7 AURORA 7",
+      "date": {"year": 1962, "month": 5},
+      "base_mission": "MANNED EARTH ORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.ATLAS_D"],
+      "status": "flown",
+      "description": "3 orbits. Landed 400 km past the target.",
+      "bonus": {"prestige": 2, "within_months": 6}
+    },
+    {
+      "id": "US.MA8", "name": "MA-8 SIGMA 7",
+      "date": {"year": 1962, "month": 10},
+      "base_mission": "MANNED EARTH ORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.ATLAS_D"],
+      "status": "flown",
+      "description": "6 orbits, 9 h 13 min.",
+      "bonus": {"prestige": 2, "within_months": 6}
+    },
+    {
+      "id": "US.MA9", "name": "MA-9 FAITH 7",
+      "date": {"year": 1963, "month": 5},
+      "base_mission": "MANNED EARTH ORBITAL", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.ATLAS_D"],
+      "status": "flown",
+      "description": "22 orbits, 34 h 19 min. Longest Mercury flight, manual reentry.",
+      "bonus": {"prestige": 2, "within_months": 6}
+    },
+    {
+      "id": "US.MA10", "name": "MA-10 (CANCELLED)",
+      "date": {"year": 1963, "month": 0},
+      "base_mission": "MANNED ORBITAL DURATION", "duration_level": "B", "crew": 1,
+      "requires": ["US.MERCURY_HIST", "US.ATLAS_D"],
+      "status": "unflown",
+      "description": "Planned three-day flight. Cancelled in June 1963."
+    },
+    {
+      "id": "US.MR1A", "name": "MR-1A",
+      "date": {"year": 1960, "month": 12},
+      "base_mission": "UNMANNED SUBORBITAL", "crew": 0,
+      "requires": ["US.MERCURY_HIST", "US.REDSTONE"],
+      "status": "flown",
+      "description": "Repeat of MR-1 after the pad failure. 15 min 45 s.",
+      "bonus": {"prestige": 1, "within_months": 6}
+    },
+    {
+      "id": "US.MR2", "name": "MR-2 HAM",
+      "date": {"year": 1961, "month": 1},
+      "base_mission": "UNMANNED SUBORBITAL", "crew": 0,
+      "requires": ["US.MERCURY_HIST", "US.REDSTONE"],
+      "status": "flown",
+      "description": "Chimpanzee flight. Flew higher and farther than planned.",
+      "bonus": {"prestige": 1, "within_months": 6}
+    },
+    {
+      "id": "US.MA4", "name": "MA-4",
+      "date": {"year": 1961, "month": 9},
+      "base_mission": "UNMANNED EARTH ORBITAL", "crew": 0,
+      "requires": ["US.MERCURY_HIST", "US.ATLAS_D"],
+      "status": "flown",
+      "description": "Unmanned test, one orbit, 1 h 49 min.",
+      "bonus": {"prestige": 1, "within_months": 6}
+    },
+    {
+      "id": "US.MA5", "name": "MA-5 ENOS",
+      "date": {"year": 1961, "month": 11},
+      "base_mission": "UNMANNED EARTH ORBITAL", "crew": 0,
+      "requires": ["US.MERCURY_HIST", "US.ATLAS_D"],
+      "status": "flown",
+      "description": "Chimpanzee, two orbits, 3 h 21 min.",
+      "bonus": {"prestige": 1, "within_months": 6}
+    }
+  ]
+}
