@@ -148,3 +148,26 @@ Anzahl der Einträge: 56 (einige Zeilen bündeln zwei Daten derselben Mission).
 
 - Historische Nachrichten nur zu Hintergrundereignissen (Politik, Organisation, Personal) und als bedingte Ereignisse (z. B. Kennedy-Rede nur nach sowjetischem Erstflug im Spiel). Starts und Erstleistungen bleiben Sache des Spiels.
 - Historische Nachrichten ergänzen die allgemeinen Weltnachrichten, sie ersetzen sie nicht.
+
+## 6. Umsetzungsstand (B4)
+
+Umgesetzt im Szenario `historical_us` (`data/gamedata/scenarios/historical_us.json`, Feld `events`), nach demselben Mechanismus wie das NASA-Ereignis aus B1: Das Ereignis ersetzt in seiner Saison die gezogene Ereigniskarte der Seite (Kartennummer ab 115, bis zu 12 Ereignisse) und erscheint im Nachrichtenbildschirm. Die allgemeinen Weltnachrichten ("ALSO IN THE NEWS") bleiben unverändert und laufen weiter. Klassisch hat keine Szenario-Ereignisse. Es ist höchstens ein Ereignis je Seite und Saison möglich (Ausnahme: zwei Ereignisse mit gegensätzlicher Bedingung); der Loader prüft das. Saison 0 = Frühjahr (Jan-Jun), 1 = Herbst (Jul-Dez).
+
+Neue optionale Felder: `budget` (jetzt optional), `launcher_safety` (Änderung des Sicherheitswertes der besten Trägerrakete in Prozentpunkten), `condition` (`SOVIETS_FIRST_IN_SPACE` / `NOT_SOVIETS_FIRST_IN_SPACE`, geprüft gegen den Eintrag "erster Mensch im All" der Prestigeliste).
+
+| Datum (Spiel) | Seite | Ereignis | Wirkung |
+|---|---|---|---|
+| Herbst 1955 (29.07.1955) | US | Ankündigung Satelliten im Geophysikalischen Jahr | keine |
+| Herbst 1955 (02.08.1955) | UdSSR | Sedov kündigt sowjetischen Satelliten an | keine |
+| Frühjahr 1958 (07.02.1958) | US | ARPA gegründet | Budget +5 MB |
+| Herbst 1958 | US | NASA gegründet (B1) | Budget +15 MB |
+| Frühjahr 1959 (09.04.1959) | US | Mercury Seven vorgestellt | nur Text (keine Anbindung an den Astronautenpool) |
+| Frühjahr 1960 (07.03.1960) | UdSSR | erste Kosmonautengruppe | nur Text |
+| Frühjahr 1960 (01.05.1960) | US | U-2 abgeschossen, Pariser Gipfel scheitert | nur Text |
+| Herbst 1960 (24.10.1960) | UdSSR | Nedelin-Katastrophe | Sicherheit der besten Trägerrakete -5 Punkte (einmalig, Untergrenze 1); Text ohne Opferzahl, "Flugzeugabsturz" laut Moskau |
+| Frühjahr 1961 (25.05.1961) | US | Kennedy-Rede, Variante A (nur wenn die UdSSR den ersten Menschen im All hatte; Text nennt "Soviets first") | Budget +25 MB |
+| Frühjahr 1961 (25.05.1961) | US | Kennedy-Rede, Variante B (sonst; ohne Verweis auf die Sowjets) | Budget +10 MB |
+| Herbst 1963 (05.08.1963) | US | Teststoppvertrag | nur Text |
+| Herbst 1963 (05.08.1963) | UdSSR | Teststoppvertrag | nur Text |
+
+Nicht umgesetzt: alle Starts und Erstleistungen (Entscheidung des Besitzers), ferner Space Act/Mercury-Programm (Saison belegt durch das NASA-Ereignis), Webb (Saison belegt durch Kennedy), Korolev-Kommission und Vanguard-Auswahl (Saison belegt bzw. nur Monat bekannt), Rice-Rede und alle mit Warnzeichen markierten Einträge. Prestige wird nirgends fest vergeben. Die Bilder der Ereigniskarten sind vorhandene Karten (US: 76, 88, 59, 69; UdSSR: 74, 59, 81) und sollten optisch geprüft werden.

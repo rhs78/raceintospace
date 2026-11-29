@@ -23,6 +23,100 @@
       "budget": 15,
       "image_card": 76,
       "text": "THE NATIONAL AERONAUTICS AND SPACE ADMINISTRATION BEGAN OPERATIONS IN OCTOBER. THE NEW CIVILIAN SPACE AGENCY BRINGS THE ARMY, NAVY AND AIR FORCE PROGRAMS TOGETHER AND CONGRESS RAISES THE SPACE PROGRAM BUDGET BY 15 MB."
+    },
+    {
+      "id": "IGY_ANNOUNCED",
+      "side": "US",
+      "year": 55,
+      "season": 1,
+      "image_card": 76,
+      "text": "THE WHITE HOUSE ANNOUNCES PLANS TO ORBIT SMALL SATELLITES DURING THE GEOPHYSICAL YEAR. THE RACE FOR SPACE HAS BEGUN."
+    },
+    {
+      "id": "SEDOV_SATELLITE",
+      "side": "SV",
+      "year": 55,
+      "season": 1,
+      "image_card": 74,
+      "text": "A SOVIET SCIENTIST SAYS MOSCOW WILL LAUNCH A SATELLITE SOON. WASHINGTON TAKES NOTE."
+    },
+    {
+      "id": "ARPA_FOUNDED",
+      "side": "US",
+      "year": 58,
+      "season": 0,
+      "budget": 5,
+      "image_card": 88,
+      "text": "THE PRESIDENT CREATES A NEW ADVANCED RESEARCH PROJECTS AGENCY TO CATCH UP IN SPACE. CONGRESS ADDS 5 MB TO THE SPACE PROGRAM BUDGET."
+    },
+    {
+      "id": "MERCURY_SEVEN",
+      "side": "US",
+      "year": 59,
+      "season": 0,
+      "image_card": 59,
+      "text": "SEVEN TEST PILOTS ARE CHOSEN AS AMERICA'S FIRST ASTRONAUTS. NEWSPAPERS CALL THEM NATIONAL HEROES."
+    },
+    {
+      "id": "COSMONAUT_GROUP",
+      "side": "SV",
+      "year": 60,
+      "season": 0,
+      "image_card": 59,
+      "text": "TWENTY YOUNG PILOTS BEGIN TRAINING FOR SPACE FLIGHT. THEIR NAMES REMAIN SECRET."
+    },
+    {
+      "id": "U2_SHOT_DOWN",
+      "side": "US",
+      "year": 60,
+      "season": 0,
+      "image_card": 69,
+      "text": "A U-2 SPY PLANE IS SHOT DOWN OVER THE USSR. THE PARIS SUMMIT COLLAPSES."
+    },
+    {
+      "id": "NEDELIN_DISASTER",
+      "side": "SV",
+      "year": 60,
+      "season": 1,
+      "launcher_safety": -5,
+      "image_card": 81,
+      "text": "A ROCKET EXPLODES ON ITS PAD AT A SOVIET LAUNCH SITE. MARSHAL NEDELIN IS AMONG THE DEAD. MOSCOW OFFICIALLY CALLS IT A PLANE CRASH. THE SAFETY OF OUR BEST LAUNCHER IS DOWNGRADED WHILE THE CAUSE IS REVIEWED."
+    },
+    {
+      "id": "KENNEDY_MOON_SOVIETS_FIRST",
+      "side": "US",
+      "year": 61,
+      "season": 0,
+      "budget": 25,
+      "condition": "SOVIETS_FIRST_IN_SPACE",
+      "image_card": 88,
+      "text": "WITH THE SOVIETS FIRST IN SPACE, THE PRESIDENT ASKS CONGRESS TO LAND A MAN ON THE MOON BEFORE THE DECADE ENDS. CONGRESS RAISES THE SPACE PROGRAM BUDGET BY 25 MB."
+    },
+    {
+      "id": "KENNEDY_MOON",
+      "side": "US",
+      "year": 61,
+      "season": 0,
+      "budget": 10,
+      "condition": "NOT_SOVIETS_FIRST_IN_SPACE",
+      "image_card": 88,
+      "text": "THE PRESIDENT ASKS CONGRESS TO LAND A MAN ON THE MOON BEFORE THE DECADE ENDS. CONGRESS RAISES THE SPACE PROGRAM BUDGET BY 10 MB."
+    },
+    {
+      "id": "TEST_BAN_US",
+      "side": "US",
+      "year": 63,
+      "season": 1,
+      "image_card": 88,
+      "text": "THE UNITED STATES, BRITAIN AND THE USSR SIGN A TREATY BANNING NUCLEAR TESTS IN SPACE AND THE ATMOSPHERE."
+    },
+    {
+      "id": "TEST_BAN_SV",
+      "side": "SV",
+      "year": 63,
+      "season": 1,
+      "image_card": 88,
+      "text": "THE USSR, THE UNITED STATES AND BRITAIN SIGN A TREATY BANNING NUCLEAR TESTS IN SPACE AND THE ATMOSPHERE."
     }
   ],
   "hardware": {
