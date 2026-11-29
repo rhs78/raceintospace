@@ -77,6 +77,24 @@ struct RandomRule {
     std::vector<RandomOp> ops;
 };
 
+/**
+ * A one-off event of a scenario: in the given season the news of the player
+ * shows a fixed card instead of the drawn one and the budget changes.
+ * Cards are numbered from SCENARIO_EVENT_CARD_BASE on (after the cards of
+ * event.json).
+ */
+struct ScenarioEvent {
+    std::string id;
+    int player = 0;        ///< 0 USA, 1 USSR
+    int year = 0;          ///< years since 1900
+    int season = 0;        ///< 0 spring, 1 fall
+    int budget = 0;        ///< change of the budget in MB
+    std::string text;      ///< news text
+    int imageCard = 0;     ///< news picture of this regular card
+};
+
+const int SCENARIO_EVENT_CARD_BASE = 115;
+
 class Scenario
 {
 public:
@@ -116,6 +134,14 @@ public:
 
     const std::vector<RandomRule>& randomRules() const { return mRandom; }
 
+    /** The USA side may only be played by a human (no AI). */
+    bool usHumanOnly() const { return mUsHumanOnly; }
+
+    /** Start budget (MB per side) for a start year, -1 if the scenario has none. */
+    int startBudget(int startYear) const;
+
+    const std::vector<ScenarioEvent>& events() const { return mEvents; }
+
 private:
     std::string mId;
     std::string mName;
@@ -127,6 +153,9 @@ private:
     std::map<int, StartStats> mBasic;
     std::map<int, StartStats> mHistorical;
     std::vector<RandomRule> mRandom;
+    bool mUsHumanOnly = false;
+    std::map<int, int> mStartBudget;   ///< start year -> budget
+    std::vector<ScenarioEvent> mEvents;
 };
 
 /** Id of the scenario used when none is selected. */
@@ -166,6 +195,18 @@ void BuildStartState(Players& data, const std::string& scenarioId,
 
 /** The scenario of a game state (data.Scenario, else the default). */
 const Scenario& ScenarioOf(const Players& data);
+
+/** Set the budget of both sides to the start budget of the scenario, if it has one. */
+void ApplyScenarioStartBudget(Players& data);
+
+/**
+ * The card of a scenario event that is due for a player now (year and
+ * season of the game state), -1 if none.
+ */
+int ScenarioEventCardDue(const Players& data, int player);
+
+/** The scenario event of a card number, nullptr if it is a regular card. */
+const ScenarioEvent* ScenarioEventOfCard(const Players& data, int card);
 
 /**
  * Re-randomize the equipment values of the game state with the

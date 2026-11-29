@@ -1,5 +1,5 @@
 {
-  "_comment": "DRAFT, not loaded by the game. Proposal for the historical US preview scenario (see doc/fork/historisch-vorschau.md). catalog_entries use the hardware.json schema; available_from/requires/obsolete_from follow hardware-katalog.md (not yet parsed by the loader).",
+  "_comment": "SUPERSEDED by data/gamedata/scenarios/historical_us.json and the US.* entries of data/gamedata/hardware.json (stage B1); kept as the source of the values. DRAFT, not loaded by the game. Proposal for the historical US preview scenario (see doc/fork/historisch-vorschau.md). catalog_entries use the hardware.json schema; available_from/requires/obsolete_from follow hardware-katalog.md (not yet parsed by the loader).",
   "version": 1,
   "scale": {
     "kg_per_unit": 2.7,

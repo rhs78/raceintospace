@@ -574,6 +574,11 @@ void TransAstro(char plr, int inx)
     int w, count = 0, max, found, flt1, flt2;
     BuzzData* pData = &Data->P[plr];
 
+    // The program must exist in the scenario's list.
+    if (inx < 1 || inx > int(pData->Manned.size())) {
+        return;
+    }
+
     while (true) {
         count = 0;
 
@@ -767,6 +772,14 @@ static void RDaffordUnit(char plr, int equipment_class, int index)
 {
     BuzzData* pData = &Data->P[plr];
 
+    // The program must exist in the scenario's list and be available now.
+    if (equipment_class < PROBE_HARDWARE || equipment_class > MISC_HARDWARE
+        || index < 0
+        || index >= int(HardwareList(*pData, equipment_class).size())
+        || !IsAvailableNow(*pData, HardwareList(*pData, equipment_class)[index])) {
+        return;
+    }
+
     if (pData->Buy[equipment_class][index] > 0) {
         return;
     }
@@ -864,9 +877,18 @@ static int GenPurUnit(char plr, int hardware_index, int unit_index)
     // Force the Docking Module Instead before Kickers
     if (hardware_index == MISC_HARDWARE 
         && unit_index <= MISC_HW_KICKER_B
+        && int(pData->Misc.size()) > MISC_HW_DOCKING_MODULE
         && pData->Misc[MISC_HW_DOCKING_MODULE].Num == PROGRAM_NOT_STARTED) {
         unit_index = MISC_HW_DOCKING_MODULE;
     };
+
+    // The program must exist in the scenario's list and be available now.
+    if (hardware_index < PROBE_HARDWARE || hardware_index > MISC_HARDWARE
+        || unit_index < 0
+        || unit_index >= int(HardwareList(*pData, hardware_index).size())
+        || !IsAvailableNow(*pData, HardwareList(*pData, hardware_index)[unit_index])) {
+        return 0;
+    }
 
     switch (hardware_index) {
     case PROBE_HARDWARE:  // Probe

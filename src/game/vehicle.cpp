@@ -300,6 +300,19 @@ bool Vehicle::translunar() const
 
 
 /**
+ * Does the reach of the launch vehicle's rocket allow the mission?
+ * (suborbital rockets fly suborbital missions only, rockets of orbital
+ * reach no mission beyond Earth orbit; no reach in the catalog: no limit)
+ */
+bool Vehicle::canFly(int missionCode, bool beyondOrbitCheat) const
+{
+    const HardwareEntry* entry = HardwareInfo(*mPrimary);
+    return entry == nullptr
+           || RocketReachAllows(*entry, missionCode, beyondOrbitCheat);
+}
+
+
+/**
  * The VAB image of the launch vehicle, per the catalog: the rocket's
  * sprite, or the one of the rocket with boosters.
  */

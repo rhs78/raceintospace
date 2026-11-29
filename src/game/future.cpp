@@ -835,7 +835,8 @@ int UpSearchRout(int num, char plr, const MissionNavigator& navigator)
             num++;
         }
         
-    } while (!NavMatch(navigator, missionData[num]));
+    } while (!NavMatch(navigator, missionData[num])
+             || !MissionOffered(plr, num));
 
     return num;
 }
@@ -865,7 +866,8 @@ int DownSearchRout(int num, char plr, const MissionNavigator& navigator)
             num--;
         }
         
-    } while (!NavMatch(navigator, missionData[num]));
+    } while (!NavMatch(navigator, missionData[num])
+             || !MissionOffered(plr, num));
 
     return num;
 }

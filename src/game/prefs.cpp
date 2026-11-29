@@ -486,6 +486,13 @@ int Preferences(int player, PreferencesMode where)
     helpText = "i013";
     keyHelpText = "K013";
 
+    // Some scenarios (HISTORICAL) can only be played by a human on the
+    // US side: the slot of the US player may not be set to computer.
+    auto usLocked = [&](int slot) {
+        return ScenarioOf(*Data).usHumanOnly()
+               && (slot == 0 ? Data->Def.Plr1 : Data->Def.Plr2) == 0;
+    };
+
     if (where != PREFS_NEWPBEM) {
         // If starting a new game, set default configuration
         if (where == PREFS_NEWGAME) {
@@ -526,6 +533,9 @@ int Preferences(int player, PreferencesMode where)
         
         if ((x >= 245 && y >= 5 && x <= 314 && y <= 17) || key == K_ENTER) {
             if (is_AI_1 && is_AI_2) continue;   // Can't set the game with 2 AIs
+            if ((is_AI_1 && usLocked(0)) || (is_AI_2 && usLocked(1))) {
+                continue;   // The US side of this scenario is human only
+            }
             /* Quit & apply preferences */
 
             InBox(245, 5, 314, 17);
@@ -667,6 +677,22 @@ int Preferences(int player, PreferencesMode where)
                 // New hardware lists; keeps the players' names and settings.
                 BuildHardware(*Data, GetScenario(scenarios[next]),
                               StartModel::Basic);
+
+                // A scenario with a human-only US side: set the US player
+                // back to human.
+                if (is_AI_1 && usLocked(0)) {
+                    is_AI_1 = false;
+                    Data->Def.Lev1 = 0;
+                    DrawPlayerIcon(0, is_AI_1, dctx);
+                    DrawLevel(0, 1, Data->Def.Lev1, dctx);
+                }
+
+                if (is_AI_2 && usLocked(1)) {
+                    is_AI_2 = false;
+                    Data->Def.Lev2 = 0;
+                    DrawPlayerIcon(1, is_AI_2, dctx);
+                    DrawLevel(1, 1, Data->Def.Lev2, dctx);
+                }
             }
 
             DrawStartYear(where);
@@ -706,6 +732,7 @@ int Preferences(int player, PreferencesMode where)
         } else if ((x >= 8 && y >= 77 && x <= 18 && y <= 85 && mousebuttons > 0)
                    || (selected_player == 0 && key == 'H')) {
             if (where != PREFS_NEWGAME) continue;
+            if (usLocked(0)) continue;   // US side: human only in this scenario
             /* P1: Human/Computer */
 
             InBox(8, 77, 18, 85);
@@ -744,6 +771,7 @@ int Preferences(int player, PreferencesMode where)
         } else if ((x >= 238 && y >= 77 && x <= 248 && y <= 85 && mousebuttons > 0)
                    || (selected_player == 1 && key == 'H')) {
             if (where != PREFS_NEWGAME) continue;
+            if (usLocked(1)) continue;   // US side: human only in this scenario
             /* P2:Human/Computer */
 
             InBox(238, 77, 248, 85);

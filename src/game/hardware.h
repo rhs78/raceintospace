@@ -2,6 +2,7 @@
 #define HARDWARE_H
 
 #include <array>
+#include <string>
 #include <vector>
 
 #include "data.h"
@@ -40,6 +41,23 @@ void ValidateHardwareState(const Players& data);
 const HardwareEntry* HardwareEntryAt(int player, int equipmentIndex, int unit);
 bool IsResearchable(const Equipment& program);
 int FirstResearchableUnit(const BuzzData& player, int equipmentIndex);
+
+/** Availability of a program at a date (catalog available_from, obsolete_from). */
+enum class HardwareAvailability { NotYet, Available, Obsolete };
+HardwareAvailability AvailabilityAt(const HardwareEntry& entry, int year,
+                                    int season);
+bool RequirementsMet(const BuzzData& player, const HardwareEntry& entry);
+bool IsOffered(const BuzzData& player, const Equipment& program);
+bool IsAvailableNow(const BuzzData& player, const Equipment& program);
+bool HasOfferedUnit(const BuzzData& player, int equipmentIndex);
+void FirstOfferedUnit(const BuzzData& player, int& equipmentIndex, int& unit);
+
+// Reach of rockets and targets of probes (stage B1).
+bool RocketReachAllows(const HardwareEntry& rocket, int missionCode,
+                       bool beyondOrbitCheat = false);
+std::string MissionTarget(int missionCode);
+bool ProbeMatchesMission(const HardwareEntry& probe, int missionCode);
+bool MissionOffered(int player, int missionCode);
 int CycleResearchableUnit(const BuzzData& player, int equipmentIndex,
                           int unit, int step);
 int HardwareListIndex(int player, const HardwareEntry& entry);

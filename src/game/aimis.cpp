@@ -762,6 +762,16 @@ void NewAI(char plr, char frog)
     char hsf, spc[2]{}, prg[2]{}, primaryPad, secondaryPad, Panic_Check = 0;
     int mis1, mis2, mis3, val;
 
+    // A scenario with fewer programs than the classic game: use the last
+    // one it has.
+    if (frog > int(pData.Manned.size())) {
+        frog = char(pData.Manned.size());
+    }
+
+    if (frog < 1) {
+        return;
+    }
+
     prg[0] = frog;
     mis1 = mis2 = mis3 = Mission_None;
     primaryPad = secondaryPad = PAD_NONE;
@@ -1167,6 +1177,13 @@ void AIFuture(char plr, char mis, char pad, char* prog)
         prog[1] = prog[0];
     }
 
+    // A scenario with fewer programs than the classic game.
+    for (int k = 0; k < 2; k++) {
+        if (prog[k] > int(pData.Manned.size())) {
+            prog[k] = char(pData.Manned.size());
+        }
+    }
+
     const mStr plan = GetMissionPlan(mis);
     auto& Future = pData.Future;
 
@@ -1421,12 +1438,21 @@ void AILaunch(char plr)
 
     // Picks the vehicle for a payload of the given weight: the safest
     // usable one (the last of equals), -1 if none.
-    auto chooseVehicle = [&](int wgt) {
+    // A suborbital rocket (catalog reach) flies suborbital missions only.
+    auto reachOk = [&](int k, int missionCode) {
+        const HardwareEntry* entry =
+            HardwareInfo(pData.Rocket[vehicles[k].rocket]);
+        return entry == nullptr || entry->reach != "suborbital"
+               || RocketReachAllows(*entry, missionCode);
+    };
+
+    auto chooseVehicle = [&](int wgt, int missionCode) {
         int choice = -1;
 
         for (int k = 0; k < int(vehicles.size()); k++) {
             if (boos[k] == -1) continue;
             if (bwgt[k] < wgt) continue;
+            if (!reachOk(k, missionCode)) continue;
 
             if (choice == -1) {
                 choice = k;
@@ -1494,7 +1520,7 @@ void AILaunch(char plr)
                 wgt += VAS[whe[0]][j].wt;
             }
 
-            rck[0] = chooseVehicle(wgt);
+            rck[0] = chooseVehicle(wgt, PlannedMission.MissionCode);
 
             if (rck[0] == -1) {
                 ScrubMission(plr, i - PlannedMission.part);
@@ -1521,6 +1547,12 @@ void AILaunch(char plr)
                     rck[0] = std::min(1, last);
                 }
 
+                // The preferred vehicles above ignore the reach.
+                if (rck[0] >= 0
+                    && !reachOk(rck[0], PlannedMission.MissionCode)) {
+                    rck[0] = chooseVehicle(wgt, PlannedMission.MissionCode);
+                }
+
                 assignVehicle(PlannedMission, rck[0]);
             }
         } else {
@@ -1541,7 +1573,7 @@ void AILaunch(char plr)
                 wgt += VAS[whe[1]][j].wt;
             }
 
-            rck[1] = chooseVehicle(wgt);
+            rck[1] = chooseVehicle(wgt, PlannedMission.MissionCode);
 
             if (rck[1] == -1) {
                 // No vehicle for the second part: the one of the first part.

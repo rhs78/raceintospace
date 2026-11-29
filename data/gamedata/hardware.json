@@ -2185,6 +2185,558 @@
         "SV.KICKER_B"
       ],
       "test_only": true
+    },
+    {
+      "id": "US.EXPLORER_HIST",
+      "side": "US",
+      "category": "probe",
+      "role": "orbital_probe",
+      "name": "EXPLORER",
+      "type_label": "SATELLITE",
+      "crew": 0,
+      "unit_weight": 6,
+      "max_payload": 0,
+      "duration_days": 0,
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "P0",
+      "images": {
+        "rd": "images/rd/rdfull.but.0.png",
+        "liftoff": "images/liftoff.abz.USP0.png",
+        "vab_sprite": 9,
+        "vab": "images/hw/classic/vab/US_09.png",
+        "mhist": "images/mhist/mhist.but.12.png",
+        "intel": "images/intel/intel.but.1.png"
+      },
+      "help_id": "i201",
+      "probe_type": "satellite",
+      "targets": [
+        "earth"
+      ],
+      "satellite_purpose": "research",
+      "available_from": {
+        "year": 57,
+        "season": 1
+      }
+    },
+    {
+      "id": "US.VANGUARD_SAT",
+      "side": "US",
+      "category": "probe",
+      "role": "orbital_probe",
+      "name": "VANGUARD",
+      "type_label": "SATELLITE",
+      "crew": 0,
+      "unit_weight": 4,
+      "max_payload": 0,
+      "duration_days": 0,
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "P3",
+      "images": {
+        "rd": "images/hw/us.vanguard_sat/rd.png",
+        "liftoff": "images/hw/us.vanguard_sat/liftoff.png",
+        "vab": "images/hw/us.vanguard_sat/vab.png",
+        "mhist": "images/hw/us.vanguard_sat/mhist.png",
+        "intel": "images/hw/us.vanguard_sat/intel.png"
+      },
+      "help_id": "i201",
+      "probe_type": "satellite",
+      "targets": [
+        "earth"
+      ],
+      "satellite_purpose": "research",
+      "available_from": {
+        "year": 55,
+        "season": 1
+      },
+      "obsolete_from": {
+        "year": 60,
+        "season": 0
+      },
+      "anim_fallback": "P0"
+    },
+    {
+      "id": "US.PIONEER",
+      "side": "US",
+      "category": "probe",
+      "role": "interplanetary_probe",
+      "name": "PIONEER",
+      "type_label": "PROBE",
+      "crew": 0,
+      "unit_weight": 16,
+      "max_payload": 0,
+      "duration_days": 0,
+      "reach": "translunar",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "P4",
+      "images": {
+        "rd": "images/hw/us.pioneer/rd.png",
+        "liftoff": "images/hw/us.pioneer/liftoff.png",
+        "vab": "images/hw/us.pioneer/vab.png",
+        "mhist": "images/hw/us.pioneer/mhist.png",
+        "intel": "images/hw/us.pioneer/intel.png"
+      },
+      "help_id": "i203",
+      "probe_type": "flyby",
+      "targets": [
+        "moon"
+      ],
+      "available_from": {
+        "year": 58,
+        "season": 0
+      },
+      "anim_fallback": "P1"
+    },
+    {
+      "id": "US.RANGER_HIST",
+      "side": "US",
+      "category": "probe",
+      "role": "lunar_probe",
+      "name": "RANGER",
+      "type_label": "PROBE",
+      "crew": 0,
+      "unit_weight": 122,
+      "max_payload": 0,
+      "duration_days": 0,
+      "reach": "translunar",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "P2",
+      "images": {
+        "rd": "images/rd/rdfull.but.2.png",
+        "liftoff": "images/liftoff.abz.USP2.png",
+        "vab_sprite": 11,
+        "vab": "images/hw/classic/vab/US_11.png",
+        "mhist": "images/mhist/mhist.but.14.png",
+        "intel": "images/intel/intel.but.3.png"
+      },
+      "help_id": "i205",
+      "probe_type": "impact",
+      "targets": [
+        "moon"
+      ],
+      "available_from": {
+        "year": 59,
+        "season": 1
+      }
+    },
+    {
+      "id": "US.MARINER",
+      "side": "US",
+      "category": "probe",
+      "role": "interplanetary_probe",
+      "name": "MARINER",
+      "type_label": "PROBE",
+      "crew": 0,
+      "unit_weight": 75,
+      "max_payload": 0,
+      "duration_days": 0,
+      "reach": "interplanetary",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "P5",
+      "images": {
+        "rd": "images/hw/us.mariner/rd.png",
+        "liftoff": "images/hw/us.mariner/liftoff.png",
+        "vab": "images/hw/us.mariner/vab.png",
+        "mhist": "images/hw/us.mariner/mhist.png",
+        "intel": "images/hw/us.mariner/intel.png"
+      },
+      "help_id": "i203",
+      "probe_type": "flyby",
+      "targets": [
+        "venus"
+      ],
+      "available_from": {
+        "year": 61,
+        "season": 0
+      },
+      "requires": [
+        "US.RANGER_HIST"
+      ],
+      "tech_transfer": {
+        "gradual": {
+          "base": 35,
+          "steps": [
+            {
+              "op": "set",
+              "from": "US.RANGER_HIST",
+              "above": 40,
+              "offset": 40,
+              "divisor": 3.5
+            },
+            {
+              "op": "cap",
+              "max": 10
+            }
+          ]
+        }
+      },
+      "anim_fallback": "P1"
+    },
+    {
+      "id": "US.REDSTONE",
+      "side": "US",
+      "category": "rocket",
+      "role": "launcher",
+      "name": "REDSTONE",
+      "type_label": "ROCKET",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 500,
+      "duration_days": 0,
+      "reach": "suborbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "R7",
+      "images": {
+        "rd": "images/hw/us.redstone/rd.png",
+        "liftoff": "images/hw/us.redstone/liftoff.png",
+        "vab": "images/hw/us.redstone/vab.png",
+        "mhist": "images/hw/us.redstone/mhist.png",
+        "intel": "images/hw/us.redstone/intel.png"
+      },
+      "help_id": "i207",
+      "available_from": {
+        "year": 55,
+        "season": 0
+      },
+      "anim_fallback": "R0"
+    },
+    {
+      "id": "US.JUNO_I",
+      "side": "US",
+      "category": "rocket",
+      "role": "launcher",
+      "name": "JUNO I",
+      "type_label": "ROCKET",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 7,
+      "duration_days": 0,
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "R8",
+      "images": {
+        "rd": "images/hw/us.juno_i/rd.png",
+        "liftoff": "images/hw/us.juno_i/liftoff.png",
+        "vab": "images/hw/us.juno_i/vab.png",
+        "mhist": "images/hw/us.juno_i/mhist.png",
+        "intel": "images/hw/us.juno_i/intel.png"
+      },
+      "help_id": "i207",
+      "available_from": {
+        "year": 57,
+        "season": 1
+      },
+      "requires": [
+        "US.REDSTONE"
+      ],
+      "obsolete_from": {
+        "year": 60,
+        "season": 0
+      },
+      "tech_transfer": {
+        "gradual": {
+          "base": 18,
+          "steps": [
+            {
+              "op": "set",
+              "from": "US.REDSTONE",
+              "above": 30,
+              "offset": 30,
+              "divisor": 2.5
+            },
+            {
+              "op": "cap",
+              "max": 15
+            }
+          ]
+        }
+      },
+      "anim_fallback": "R0"
+    },
+    {
+      "id": "US.VANGUARD",
+      "side": "US",
+      "category": "rocket",
+      "role": "launcher",
+      "name": "VANGUARD",
+      "type_label": "ROCKET",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 4,
+      "duration_days": 0,
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "R7",
+      "images": {
+        "rd": "images/hw/us.vanguard/rd.png",
+        "liftoff": "images/hw/us.vanguard/liftoff.png",
+        "vab": "images/hw/us.vanguard/vab.png",
+        "mhist": "images/hw/us.vanguard/mhist.png",
+        "intel": "images/hw/us.vanguard/intel.png"
+      },
+      "help_id": "i207",
+      "available_from": {
+        "year": 55,
+        "season": 1
+      },
+      "obsolete_from": {
+        "year": 60,
+        "season": 0
+      },
+      "anim_fallback": "R0"
+    },
+    {
+      "id": "US.ATLAS_D",
+      "side": "US",
+      "category": "rocket",
+      "role": "launcher",
+      "name": "ATLAS D",
+      "type_label": "ROCKET",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 500,
+      "duration_days": 0,
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "R0",
+      "images": {
+        "rd": "images/hw/us.atlas_d/rd.png",
+        "liftoff": "images/hw/us.atlas_d/liftoff.png",
+        "vab": "images/hw/us.atlas_d/vab.png",
+        "mhist": "images/hw/us.atlas_d/mhist.png",
+        "intel": "images/hw/us.atlas_d/intel.png"
+      },
+      "help_id": "i207",
+      "available_from": {
+        "year": 58,
+        "season": 1
+      }
+    },
+    {
+      "id": "US.ATLAS_AGENA",
+      "side": "US",
+      "category": "rocket",
+      "role": "launcher",
+      "name": "ATLAS-AGENA",
+      "type_label": "ROCKET",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 970,
+      "duration_days": 0,
+      "reach": "translunar",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "R1",
+      "images": {
+        "rd": "images/hw/us.atlas_agena/rd.png",
+        "liftoff": "images/hw/us.atlas_agena/liftoff.png",
+        "vab": "images/hw/us.atlas_agena/vab.png",
+        "mhist": "images/hw/us.atlas_agena/mhist.png",
+        "intel": "images/hw/us.atlas_agena/intel.png"
+      },
+      "help_id": "i209",
+      "available_from": {
+        "year": 60,
+        "season": 0
+      },
+      "requires": [
+        "US.ATLAS_D"
+      ],
+      "tech_transfer": {
+        "gradual": {
+          "base": 16,
+          "steps": [
+            {
+              "op": "set",
+              "from": "US.ATLAS_D",
+              "above": 30,
+              "offset": 30,
+              "divisor": 2.6
+            },
+            {
+              "op": "cap",
+              "max": 25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "US.MERCURY_HIST",
+      "side": "US",
+      "category": "manned",
+      "role": "capsule",
+      "name": "MERCURY",
+      "type_label": "CAPSULE",
+      "crew": 1,
+      "abort_system": "escape_tower",
+      "unit_weight": 500,
+      "max_payload": 0,
+      "duration_days": 3,
+      "duration_level": "B",
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "prestige_first": "OnePerson",
+      "anim_id": "C0",
+      "images": {
+        "rd": "images/rd/rdfull.but.16.png",
+        "liftoff": "images/liftoff.abz.USC0.png",
+        "vab_sprite": 13,
+        "aprog": "images/aprog/aprog.0.1.png",
+        "patch_base": 0,
+        "mhist_slot": 7,
+        "vab": "images/hw/classic/vab/US_13.png",
+        "patch": "images/patches/patches.but.{n+0}.png",
+        "mhist": "images/mhist/mhist.but.7.png",
+        "intel": "images/intel/intel.but.15.png"
+      },
+      "help_id": "i217",
+      "max_future_duration": 2,
+      "max_plan_days": 2,
+      "max_min_equipment": 1,
+      "kickers_second_pad": [],
+      "available_from": {
+        "year": 58,
+        "season": 1
+      }
+    },
+    {
+      "id": "US.PHOTO_RECON_HIST",
+      "side": "US",
+      "category": "misc",
+      "role": "photo_recon",
+      "researchable": false,
+      "name": "PHOTO RECON",
+      "type_label": "",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 0,
+      "duration_days": 0,
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "M5",
+      "images": {
+        "rd": "images/rd/rdfull.but.29.png",
+        "liftoff": "images/liftoff.abz.USM5.png",
+        "intel": "images/intel/intel.but.27.png"
+      },
+      "help_id": "i241",
+      "available_from": {
+        "year": 55,
+        "season": 0
+      }
+    },
+    {
+      "id": "US.THOR_ABLE",
+      "side": "US",
+      "category": "rocket",
+      "role": "launcher",
+      "name": "THOR-ABLE",
+      "type_label": "ROCKET",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 45,
+      "duration_days": 0,
+      "reach": "translunar",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "R8",
+      "images": {
+        "rd": "images/hw/us.thor_able/rd.png",
+        "liftoff": "images/hw/us.thor_able/liftoff.png",
+        "vab": "images/hw/us.thor_able/vab.png",
+        "mhist": "images/hw/us.thor_able/mhist.png",
+        "intel": "images/hw/us.thor_able/intel.png"
+      },
+      "help_id": "i207",
+      "available_from": {
+        "year": 58,
+        "season": 0
+      },
+      "obsolete_from": {
+        "year": 61,
+        "season": 0
+      },
+      "anim_fallback": "R0"
+    },
+    {
+      "id": "US.JUNO_II",
+      "side": "US",
+      "category": "rocket",
+      "role": "launcher",
+      "name": "JUNO II",
+      "type_label": "ROCKET",
+      "crew": 0,
+      "unit_weight": 0,
+      "max_payload": 17,
+      "duration_days": 0,
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "R8",
+      "images": {
+        "rd": "images/hw/us.juno_ii/rd.png",
+        "liftoff": "images/hw/us.juno_ii/liftoff.png",
+        "vab": "images/hw/us.juno_ii/vab.png",
+        "mhist": "images/hw/us.juno_ii/mhist.png",
+        "intel": "images/hw/us.juno_ii/intel.png"
+      },
+      "help_id": "i207",
+      "available_from": {
+        "year": 58,
+        "season": 1
+      },
+      "requires": [
+        "US.JUNO_I"
+      ],
+      "obsolete_from": {
+        "year": 62,
+        "season": 0
+      },
+      "tech_transfer": {
+        "gradual": {
+          "base": 15,
+          "steps": [
+            {
+              "op": "set",
+              "from": "US.JUNO_I",
+              "above": 30,
+              "offset": 30,
+              "divisor": 2.5
+            },
+            {
+              "op": "cap",
+              "max": 15
+            }
+          ]
+        }
+      },
+      "anim_fallback": "R0"
     }
   ]
 }

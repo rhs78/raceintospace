@@ -4,7 +4,7 @@
 # Builds the game (optionally with AddressSanitizer + UBSan) and runs
 # headless AI vs. AI games (raceintospace --autoplay) over a matrix of
 # seeds, start years, hardware models and sandbox on/off, plus the
-# test_extra scenario.  Prints a summary table; exit code 1 if any run
+# test_extra and historical_us scenarios.  Prints a summary table; exit code 1 if any run
 # failed.
 #
 #   tools/autoplay.sh                 # ASan build, 40 seeds x 9 combinations + long games, ~6 min
@@ -13,7 +13,8 @@
 #   tools/autoplay.sh --no-build --binary build/debug/raceintospace   # existing binary
 #
 # Runs of the scenario test_extra must fly the additional rocket, probe and capsule
-# at least once (result NOEXTRA otherwise).
+# at least once (result NOEXTRA otherwise).  Runs of the scenario
+# historical_us must show the one-off event "NASA founded" (NOEVENT otherwise).
 #
 # Options:
 #   --asan | --no-asan   sanitizer build in build-asan (default) / plain build
@@ -133,6 +134,7 @@ sample_run() { # seed scenario [years]
 if [ "$SMOKE" = 1 ]; then
     for s in 1 2; do add_run "$s" 57 basic 0 classic; done
     add_run 1 57 basic 0 test_extra
+    add_run 1 55 basic 0 historical_us
 else
     for s in $(seq "$FROM" "$SEEDS"); do
         if [ "$FULL" = 1 ]; then
@@ -155,6 +157,12 @@ else
     for s in 1 2 3 4; do
         sample_run "$s" test_extra
         sample_run "$s" test_extra "$LONGYEARS"
+    done
+    # the historical US scenario (the US side is human only in the
+    # preferences; the autoplay runs it as computer player anyway)
+    for s in 1 2 3 4; do
+        sample_run "$s" historical_us
+        sample_run "$s" historical_us "$LONGYEARS"
     done
 fi
 
@@ -212,6 +220,10 @@ FAILS=0
                     && grep -aq '^\[autoplay\] hardware:.*capsule=TEST CAPSULE' "$log"; }; then
             # the extra rocket, probe and capsule must have flown at least once
             res=NOEXTRA
+        elif [[ "$name" == *historical_us* ]] \
+             && ! grep -aq '^\[autoplay\] event: USA card 115' "$log"; then
+            # the one-off event "NASA founded" (Fall 1958) must have fired
+            res=NOEVENT
         else
             res=OK
         fi

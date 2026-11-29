@@ -27,6 +27,7 @@
 
 // This seems to be the master control for the AI, including selecting its strategy (0-2) and primary & secondary lunar approach
 
+#include "scenario.h"
 #include "aimast.h"
 #include "aimis.h"
 #include "aipur.h"
@@ -64,6 +65,14 @@ void ProgramVoting(char plr);
 void AIMaster(char plr)
 {
     auto& PData = Data->P[plr];
+
+    // The computer player works with the fixed positions of the classic
+    // hardware lists.  A scenario whose US side is for human players only
+    // (HISTORICAL_US) has other lists, so the US computer player (only
+    // possible in the autoplay) takes no decisions there.
+    if (plr == 0 && ScenarioOf(*Data).usHumanOnly()) {
+        return;
+    }
 
     if (plr == 0) {
         Level_Check = (Data->Def.Lev1 == 0) ? 0 : 1;

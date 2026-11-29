@@ -1167,9 +1167,16 @@ void AddDockingModule(char plr)
  * One VAS row per program with the role in the player's Probe list: every
  * probe of the role is a payload option.
  */
-void AddProbeChoices(char plr, HardwareRole role)
+void AddProbeChoices(char plr, HardwareRole role, int missionCode)
 {
     for (int unit : HardwareIndicesByRole(plr, role)) {
+        // Only probes whose targets include the mission's target.
+        const HardwareEntry* e = HardwareEntryAt(plr, PROBE_HARDWARE, unit);
+
+        if (e != nullptr && !ProbeMatchesMission(*e, missionCode)) {
+            continue;
+        }
+
         NextVasRow();
         AddListHardware(plr, Mission_Probe_DM, PROBE_HARDWARE, unit);
     }
@@ -1368,6 +1375,12 @@ void VAB(char plr)
             rocket = rocketList.next();
         }
 
+        // ... and that may fly the mission (reach of the rocket).
+        for (int n = 1; n < rocketList.count()
+             && !rocket.canFly(mcode, options.cheat_atlasOnMoon != 0); n++) {
+            rocket = rocketList.next();
+        }
+
         ShowVA(ccc);
         ShowRkt(rocket, weight);
         DispRck(plr, rocket.sprite(), hw.get());
@@ -1500,7 +1513,8 @@ void VAB(char plr)
                 }
 
             } else if (((x >= 245 && y >= 5 && x <= 314 && y <= 17 && mousebuttons > 0) || key == K_ENTER) &&
-                       ccc != 0 && ButOn == 1 && weight <= rocket.thrust()) {
+                       ccc != 0 && ButOn == 1 && weight <= rocket.thrust()
+                       && rocket.canFly(mcode, options.cheat_atlasOnMoon != 0)) {
                 if (missionPlan.EVA == 1 &&
                     ProgramByRole(plr, HardwareRole::Eva).Num == PROGRAM_NOT_STARTED) {
                     Help("i158");
@@ -1533,13 +1547,13 @@ void VAB(char plr)
 
                 rocket = rocketList.next();
 
-                // Beyond Earth orbit only the vehicles of translunar reach
-                // are offered.
-                if (! IsLEORegion(mcode) && options.cheat_atlasOnMoon == 0) {
-                    for (int n = 0;
-                         n < rocketList.count() && ! rocket.translunar(); n++) {
-                        rocket = rocketList.next();
-                    }
+                // Only the vehicles whose reach allows the mission are
+                // offered (beyond Earth orbit: translunar reach, suborbital
+                // rockets: suborbital missions only).
+                for (int n = 0; n < rocketList.count()
+                     && !rocket.canFly(mcode, options.cheat_atlasOnMoon != 0);
+                     n++) {
+                    rocket = rocketList.next();
                 }
 
                 // display cost (XX of YY)
@@ -1680,16 +1694,16 @@ void BuildVAB(char plr, char mis, char ty, char pa, char pr)
     // The probe missions offer every probe of the matching role the player
     // has (one payload row each).
     if (VX == 0x20 && part == 0 && mcode == Mission_Orbital_Satellite) {  // P:Sxx XX
-        AddProbeChoices(plr, HardwareRole::OrbitalProbe);
+        AddProbeChoices(plr, HardwareRole::OrbitalProbe, mcode);
     }
 
     if (VX == 0x20 && part == 0 && mcode != Mission_Orbital_Satellite) {  // P:xDM XX
         NextVasRow();
         AddDockingModule(plr);
     } else if (VX == 0x04 && part == 0) {  // P:INTER XX
-        AddProbeChoices(plr, HardwareRole::InterplanetaryProbe);
+        AddProbeChoices(plr, HardwareRole::InterplanetaryProbe, mcode);
     } else if (VX == 0x02 && part == 0) {  // P:PRO XX
-        AddProbeChoices(plr, HardwareRole::LunarProbe);
+        AddProbeChoices(plr, HardwareRole::LunarProbe, mcode);
     } else if (VX == 0x60 && part == 0) {  // P:LM+SDM XX
         LMAdd(plr, ext, -1, 1);
     } else if (VX == 0xe8 && part == 0) {  // P:LM+SDM+EVA XX

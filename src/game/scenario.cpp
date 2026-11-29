@@ -513,6 +513,84 @@ Scenario Scenario::FromJsonText(const std::string& text,
         }
     }
 
+    // Rule for human players, start budget and one-off events.
+    if (doc.isMember("us_human_only")) {
+        s.mUsHumanOnly = doc["us_human_only"].isBool()
+                         && doc["us_human_only"].asBool();
+    }
+
+    if (doc.isMember("start_budget")) {
+        const Json::Value& sb = doc["start_budget"];
+
+        if (!sb.isObject()) {
+            Fail(id, "'start_budget' must be an object");
+        }
+
+        s.mStartBudget.clear();
+
+        for (const std::string& key : sb.getMemberNames()) {
+            int year = 0;
+
+            try {
+                year = std::stoi(key);
+            } catch (const std::exception&) {
+                Fail(id, "start_budget: year '" + key + "' is not a number");
+            }
+
+            if (year < MIN_START_YEAR || year > MAX_START_YEAR
+                || !sb[key].isInt() || sb[key].asInt() < 1
+                || sb[key].asInt() > 180) {
+                Fail(id, "start_budget: bad entry for year " + key);
+            }
+
+            s.mStartBudget[year] = sb[key].asInt();
+        }
+    }
+
+    if (doc.isMember("events")) {
+        if (!doc["events"].isArray()) {
+            Fail(id, "'events' must be an array");
+        }
+
+        s.mEvents.clear();
+
+        for (const Json::Value& ev : doc["events"]) {
+            ScenarioEvent e;
+            const std::string where = "event";
+
+            if (!ev.isObject() || !ev.isMember("id") || !ev["id"].isString()
+                || !ev.isMember("text") || !ev["text"].isString()) {
+                Fail(id, "an event needs 'id' and 'text'");
+            }
+
+            e.id = ev["id"].asString();
+            e.text = ev["text"].asString();
+            const std::string side = ev.isMember("side") && ev["side"].isString()
+                                     ? ev["side"].asString() : std::string();
+
+            if (side != "US" && side != "SV") {
+                Fail(id, "event '" + e.id + "': side must be US or SV");
+            }
+
+            e.player = side == "SV" ? 1 : 0;
+            e.year = ReadInt(ev, "year", id, where);
+            e.season = ReadInt(ev, "season", id, where);
+            e.budget = ReadInt(ev, "budget", id, where);
+            e.imageCard = ReadInt(ev, "image_card", id, where);
+
+            if (e.season < 0 || e.season > 1 || e.year < MIN_START_YEAR
+                || e.imageCard < 0 || e.imageCard >= SCENARIO_EVENT_CARD_BASE) {
+                Fail(id, "event '" + e.id + "': value out of range");
+            }
+
+            s.mEvents.push_back(e);
+        }
+
+        if (SCENARIO_EVENT_CARD_BASE + int(s.mEvents.size()) > 127) {
+            Fail(id, "too many events");
+        }
+    }
+
     // Random model.
     if (doc.isMember("random")) {
         if (!doc["random"].isArray()) {
@@ -724,6 +802,50 @@ const Scenario& ScenarioOf(const Players& data)
 {
     return GetScenario(data.Scenario.empty() ? std::string(DefaultScenarioId())
                        : data.Scenario);
+}
+
+
+int Scenario::startBudget(int startYear) const
+{
+    auto it = mStartBudget.find(startYear);
+    return it == mStartBudget.end() ? -1 : it->second;
+}
+
+
+void ApplyScenarioStartBudget(Players& data)
+{
+    const int budget = ScenarioOf(data).startBudget(data.StartYear);
+
+    if (budget < 0) {
+        return;
+    }
+
+    for (int plr = 0; plr < NUM_PLAYERS; plr++) {
+        data.P[plr].Budget = budget;
+    }
+}
+
+
+int ScenarioEventCardDue(const Players& data, int player)
+{
+    const std::vector<ScenarioEvent>& events = ScenarioOf(data).events();
+
+    for (size_t i = 0; i < events.size(); i++) {
+        if (events[i].player == player && events[i].year == data.Year
+            && events[i].season == data.Season) {
+            return SCENARIO_EVENT_CARD_BASE + int(i);
+        }
+    }
+
+    return -1;
+}
+
+
+const ScenarioEvent* ScenarioEventOfCard(const Players& data, int card)
+{
+    const std::vector<ScenarioEvent>& events = ScenarioOf(data).events();
+    const int i = card - SCENARIO_EVENT_CARD_BASE;
+    return (i >= 0 && i < int(events.size())) ? &events[i] : nullptr;
 }
 
 
