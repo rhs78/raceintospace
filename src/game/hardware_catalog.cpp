@@ -84,6 +84,34 @@ std::string OptString(const Json::Value& v, const char* key)
            : std::string();
 }
 
+/** {"year": YY, "season": 0|1}; not set if the key is missing. */
+HardwareDate OptDate(const Json::Value& v, const char* key,
+                     const std::string& id)
+{
+    HardwareDate d;
+
+    if (!v.isMember(key)) {
+        return d;
+    }
+
+    const Json::Value& o = v[key];
+
+    if (!o.isObject() || !o.isMember("year") || !o["year"].isInt()
+        || !o.isMember("season") || !o["season"].isInt()) {
+        Fail(id, std::string("field '") + key
+             + "' must be {\"year\": n, \"season\": 0|1}");
+    }
+
+    d.year = o["year"].asInt();
+    d.season = o["season"].asInt();
+
+    if (d.year < 0 || d.year > 99 || d.season < 0 || d.season > 1) {
+        Fail(id, std::string("field '") + key + "' out of range");
+    }
+
+    return d;
+}
+
 std::vector<std::string> OptStringList(const Json::Value& v, const char* key,
                                        const std::string& id)
 {
@@ -316,6 +344,9 @@ HardwareEntry ParseEntry(const Json::Value& v)
                      : std::string("second_pad");
     e.testOnly = OptBool(v, "test_only", false);
     e.researchable = OptBool(v, "researchable", true);
+    e.availableFrom = OptDate(v, "available_from", e.id);
+    e.obsoleteFrom = OptDate(v, "obsolete_from", e.id);
+    e.requiredPrograms = OptStringList(v, "requires", e.id);
 
     if (v.isMember("tech_transfer")) {
         e.techTransfer = ParseTechTransfer(v["tech_transfer"], e.id);
@@ -624,6 +655,24 @@ void HardwareCatalog::Validate() const
             Fail(e.id, "anim_fallback must be another '"
                  + std::string(1, CATEGORY_LETTERS[cat]) + "<digit>', got '"
                  + e.animFallback + "'");
+        }
+
+        if (e.availableFrom.isSet() && e.obsoleteFrom.isSet()
+            && e.obsoleteFrom.ordinal() <= e.availableFrom.ordinal()) {
+            Fail(e.id, "obsolete_from must be later than available_from");
+        }
+
+        for (const std::string& req : e.requiredPrograms) {
+            const HardwareEntry* r = FindById(req);
+
+            if (r == nullptr) {
+                Fail(e.id, "requires unknown program '" + req + "'");
+            }
+
+            if (r->side != e.side || r->id == e.id) {
+                Fail(e.id, "requires must name another program of the "
+                     "same side");
+            }
         }
 
         if (e.crew < 0 || e.crew > 7) {

@@ -234,6 +234,7 @@ void DrawRD(char player_index)
 
     int hardware = PROBE_HARDWARE;
     int unit = PROBE_HW_ORBITAL;
+    FirstOfferedUnit(Data->P[player_index], hardware, unit);
     QueryUnit(hardware, unit, player_index);
     ShowUnit(hardware, unit, player_index);
     DrawRDButtons(player_index,
@@ -333,6 +334,12 @@ char RD(char player_index)
     int hardware = call ? DisplayedHardware : PROBE_HARDWARE;
     int unit = call ? DisplayedUnit : PROBE_HW_ORBITAL;
 
+    if (!call) {
+        // The first category that offers a program (hardware that is not
+        // available yet is not shown).
+        FirstOfferedUnit(Data->P[player_index], hardware, unit);
+    }
+
     helpText = "i009";
     keyHelpText = "k009";
 
@@ -409,7 +416,7 @@ char RD(char player_index)
             }
         } else if ((y >= 29 && y <= 60 && mousebuttons > 0) || (key == 'U' || key == 'R' || key == 'M' || key == 'C')) {
             if ((x >= 7 && x <= 75 && mousebuttons > 0) || key == 'U') {  /* Unmanned */
-                if (hardware == PROBE_HARDWARE) continue;
+                if (hardware == PROBE_HARDWARE || !HasOfferedUnit(Data->P[player_index], PROBE_HARDWARE)) continue;
                 
                 roll = 0;
                 hardware = PROBE_HARDWARE;
@@ -433,7 +440,7 @@ char RD(char player_index)
 
                 RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             } else if ((x >= 83 && x <= 156 && mousebuttons > 0) || key == 'R') {  /* Rockets */
-                if (hardware == ROCKET_HARDWARE) continue;
+                if (hardware == ROCKET_HARDWARE || !HasOfferedUnit(Data->P[player_index], ROCKET_HARDWARE)) continue;
                 
                 roll = 0;
                 hardware = ROCKET_HARDWARE;
@@ -457,7 +464,7 @@ char RD(char player_index)
 
                 RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             } else if ((x >= 164 && x <= 237 && mousebuttons > 0) || key == 'C') {  /* Manned */
-                if (hardware == MANNED_HARDWARE) continue;
+                if (hardware == MANNED_HARDWARE || !HasOfferedUnit(Data->P[player_index], MANNED_HARDWARE)) continue;
 
                 roll = 0;
                 hardware = MANNED_HARDWARE;
@@ -481,7 +488,7 @@ char RD(char player_index)
 
                 RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             } else if ((x >= 245 && x <= 313 && mousebuttons > 0) || key == 'M') {  /* Misc */
-                if (hardware == MISC_HARDWARE) continue;
+                if (hardware == MISC_HARDWARE || !HasOfferedUnit(Data->P[player_index], MISC_HARDWARE)) continue;
 
                 roll = 0;
                 hardware = MISC_HARDWARE;
@@ -1076,6 +1083,12 @@ char HPurc(char player_index)
     int hardware = call ? DisplayedHardware : PROBE_HARDWARE;
     int unit = call ? DisplayedUnit : PROBE_HW_ORBITAL;
 
+    if (!call) {
+        // The first category that offers a program (hardware that is not
+        // available yet is not shown).
+        FirstOfferedUnit(Data->P[player_index], hardware, unit);
+    }
+
     HardwareButtons hardware_buttons(30, player_index);
 
     remove_savedat("UNDO.TMP");
@@ -1124,22 +1137,26 @@ char HPurc(char player_index)
         }
 
         if ((y >= 29 && y <= 60 && mousebuttons > 0) || (key == 'U' || key == 'R' || key == 'M' || key == 'C')) {
-            if (((x >= 7 && x <= 75 && mousebuttons > 0) || key == 'U') && hardware != PROBE_HARDWARE) {  /* PROBES */
+            if (((x >= 7 && x <= 75 && mousebuttons > 0) || key == 'U') && hardware != PROBE_HARDWARE
+                   && HasOfferedUnit(Data->P[player_index], PROBE_HARDWARE)) {  /* PROBES */
                 hardware = PROBE_HARDWARE;
                 hardware_buttons.drawButtons(hardware);
                 unit = FirstResearchableUnit(Data->P[player_index], hardware);
                 ShowUnit(hardware, unit, player_index);
-            } else if (((x >= 83 && x <= 156 && mousebuttons > 0) || key == 'R') && hardware != ROCKET_HARDWARE) {  /* ROCKETS */
+            } else if (((x >= 83 && x <= 156 && mousebuttons > 0) || key == 'R') && hardware != ROCKET_HARDWARE
+                   && HasOfferedUnit(Data->P[player_index], ROCKET_HARDWARE)) {  /* ROCKETS */
                 hardware = ROCKET_HARDWARE;
                 hardware_buttons.drawButtons(hardware);
                 unit = FirstResearchableUnit(Data->P[player_index], hardware);
                 ShowUnit(hardware, unit, player_index);
-            } else if (((x >= 164 && x <= 237 && mousebuttons > 0) || key == 'C') && hardware != MANNED_HARDWARE) {  /* CAPSULES */
+            } else if (((x >= 164 && x <= 237 && mousebuttons > 0) || key == 'C') && hardware != MANNED_HARDWARE
+                   && HasOfferedUnit(Data->P[player_index], MANNED_HARDWARE)) {  /* CAPSULES */
                 hardware = MANNED_HARDWARE;
                 hardware_buttons.drawButtons(hardware);
                 unit = FirstResearchableUnit(Data->P[player_index], hardware);
                 ShowUnit(hardware, unit, player_index);
-            } else if (((x >= 245 && x <= 313 && mousebuttons > 0) || key == 'M') && hardware != MISC_HARDWARE) {  /* MISC */
+            } else if (((x >= 245 && x <= 313 && mousebuttons > 0) || key == 'M') && hardware != MISC_HARDWARE
+                   && HasOfferedUnit(Data->P[player_index], MISC_HARDWARE)) {  /* MISC */
                 hardware = MISC_HARDWARE;
                 hardware_buttons.drawButtons(hardware);
                 unit = FirstResearchableUnit(Data->P[player_index], hardware);

@@ -99,6 +99,16 @@ struct TechTransfer {
     std::vector<TechTransferRule> threshold; /**< AI: in order, last match wins */
 };
 
+/** A point in game time: year (years since 1900) and season (0 spring, 1 fall). */
+struct HardwareDate {
+    int year = -1;              ///< -1: not set
+    int season = 0;
+
+    bool isSet() const { return year >= 0; }
+    /** Ordinal in half years, for comparisons. */
+    int ordinal() const { return year * 2 + season; }
+};
+
 struct HardwareEntry {
     std::string id;             /**< e.g. "US.ATLAS" */
     std::string side;           /**< "US" or "SV" */
@@ -167,6 +177,12 @@ struct HardwareEntry {
     bool testOnly = false;
     /** Offered by the research and purchase screens (default true). */
     bool researchable = true;
+
+    // Availability (stage B1).  Not set: always available.
+    HardwareDate availableFrom;   ///< JSON "available_from": {year, season}
+    HardwareDate obsoleteFrom;    ///< JSON "obsolete_from": no purchase or research from then on
+    /** JSON "requires": ids of programs that must be started first. */
+    std::vector<std::string> requiredPrograms;
 
     /** The mission slot this hardware fills. */
     MissionHardwareType missionType() const;

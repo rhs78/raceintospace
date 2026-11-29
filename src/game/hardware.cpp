@@ -392,6 +392,108 @@ bool IsResearchable(const Equipment& program)
 
 
 /**
+ * Availability of a catalog entry at a point in time (catalog fields
+ * available_from and obsolete_from; not set means no limit).
+ */
+HardwareAvailability AvailabilityAt(const HardwareEntry& entry, int year,
+                                    int season)
+{
+    const int now = year * 2 + season;
+
+    if (entry.availableFrom.isSet() && now < entry.availableFrom.ordinal()) {
+        return HardwareAvailability::NotYet;
+    }
+
+    if (entry.obsoleteFrom.isSet() && now >= entry.obsoleteFrom.ordinal()) {
+        return HardwareAvailability::Obsolete;
+    }
+
+    return HardwareAvailability::Available;
+}
+
+
+/** True if all programs the entry requires are started on this side. */
+bool RequirementsMet(const BuzzData& player, const HardwareEntry& entry)
+{
+    if (entry.requiredPrograms.empty()) {
+        return true;
+    }
+
+    const HardwareCatalog& catalog = GetHardwareCatalog();
+
+    for (const std::string& id : entry.requiredPrograms) {
+        const int catalogIndex = catalog.IndexOf(id);
+        bool started = false;
+
+        for (int c = PROBE_HARDWARE; c <= MISC_HARDWARE && !started; c++) {
+            for (const Equipment& e : HardwareList(player, c)) {
+                if (e.CatalogIndex == catalogIndex && e.Num >= 0) {
+                    started = true;
+                    break;
+                }
+            }
+        }
+
+        if (!started) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+/**
+ * Whether the research and purchase screens offer a program now: it is
+ * researchable, available at the current date, not obsolete and its
+ * required programs are started.  Units of obsolete hardware that are
+ * already in stock stay usable (VAB), they are only not offered here.
+ */
+bool IsOffered(const BuzzData& player, const Equipment& program)
+{
+    const HardwareEntry* e = CatalogEntryForEquipment(program);
+    return e != nullptr && e->researchable
+           && IsAvailableNow(player, program);
+}
+
+
+/**
+ * Whether a program may be bought or researched now: available at the
+ * current date, not obsolete, required programs started (the dates of
+ * the catalog entry; no limits: always).
+ */
+bool IsAvailableNow(const BuzzData& player, const Equipment& program)
+{
+    const HardwareEntry* e = CatalogEntryForEquipment(program);
+
+    if (e == nullptr) {
+        return true;
+    }
+
+    if (Data != nullptr
+        && AvailabilityAt(*e, Data->Year, Data->Season)
+        != HardwareAvailability::Available) {
+        return false;
+    }
+
+    return RequirementsMet(player, *e);
+}
+
+
+/** True if the category has a program the screens offer. */
+bool HasOfferedUnit(const BuzzData& player, int equipmentIndex)
+{
+    for (const Equipment& e : HardwareList(player, equipmentIndex)) {
+        if (IsOffered(player, e)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+/**
  * The first program of a category the research and purchase screens offer.
  * 0 if the list has none.
  */
@@ -400,12 +502,138 @@ int FirstResearchableUnit(const BuzzData& player, int equipmentIndex)
     const std::vector<Equipment>& list = HardwareList(player, equipmentIndex);
 
     for (size_t i = 0; i < list.size(); i++) {
-        if (IsResearchable(list[i])) {
+        if (IsOffered(player, list[i])) {
             return int(i);
         }
     }
 
     return 0;
+}
+
+
+/**
+ * Whether a rocket may fly a mission, by the reach of its catalog entry:
+ * a suborbital rocket only flies the suborbital missions, a rocket that
+ * does not reach beyond Earth orbit only flies missions in the LEO
+ * region (unless the cheat option allows it).  A rocket without reach
+ * is not limited.
+ */
+bool RocketReachAllows(const HardwareEntry& rocket, int missionCode,
+                       bool beyondOrbitCheat)
+{
+    if (rocket.reach.empty() || missionCode == Mission_None) {
+        return true;
+    }
+
+    if (rocket.reach == "suborbital") {
+        return missionCode == Mission_SubOrbital
+               || missionCode == Mission_U_SubOrbital;
+    }
+
+    if (!IsLEORegion(missionCode) && !beyondOrbitCheat) {
+        return rocket.reach == "translunar"
+               || rocket.reach == "interplanetary";
+    }
+
+    return true;
+}
+
+
+/** The target body a probe mission is flown to; "" if it has none. */
+std::string MissionTarget(int missionCode)
+{
+    switch (missionCode) {
+    case Mission_Orbital_Satellite: return "earth";
+
+    case Mission_LunarFlyby:
+    case Mission_Lunar_Probe:       return "moon";
+
+    case Mission_VenusFlyby:        return "venus";
+
+    case Mission_MarsFlyby:         return "mars";
+
+    case Mission_MercuryFlyby:      return "mercury";
+
+    case Mission_JupiterFlyby:      return "jupiter";
+
+    case Mission_SaturnFlyby:       return "saturn";
+
+    default:                        return "";
+    }
+}
+
+
+/**
+ * Whether a probe may be used for a mission: the probe's targets (catalog)
+ * must include the mission's target.  A probe without targets, or a
+ * mission without target, is not limited.
+ */
+bool ProbeMatchesMission(const HardwareEntry& probe, int missionCode)
+{
+    const std::string target = MissionTarget(missionCode);
+
+    if (target.empty() || probe.targets.empty()) {
+        return true;
+    }
+
+    return std::find(probe.targets.begin(), probe.targets.end(), target)
+           != probe.targets.end();
+}
+
+
+/**
+ * Whether the player has a probe for a mission that needs one (satellite,
+ * lunar flyby/landing, planetary flybys): a program of the role the mission
+ * uses whose targets include the mission's target.
+ */
+bool MissionOffered(int player, int missionCode)
+{
+    if (Data == nullptr || missionCode <= Mission_None
+        || HardwareList(Data->P[player], PROBE_HARDWARE).empty()) {
+        return true;
+    }
+
+    const mStr plan = GetMissionPlan(missionCode);
+    HardwareRole role;
+
+    if (plan.mVab[0] == 0x20 && missionCode == Mission_Orbital_Satellite) {
+        role = HardwareRole::OrbitalProbe;
+    } else if (plan.mVab[0] == 0x04) {
+        role = HardwareRole::InterplanetaryProbe;
+    } else if (plan.mVab[0] == 0x02) {
+        role = HardwareRole::LunarProbe;
+    } else {
+        return true;
+    }
+
+    for (int unit : HardwareIndicesByRole(player, role)) {
+        const HardwareEntry* e = HardwareEntryAt(player, PROBE_HARDWARE, unit);
+
+        if (e != nullptr && ProbeMatchesMission(*e, missionCode)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+/**
+ * Category and unit the research and purchase screens show first: the
+ * first category (probes, rockets, capsules, misc) that offers a program.
+ */
+void FirstOfferedUnit(const BuzzData& player, int& equipmentIndex, int& unit)
+{
+    for (int c = PROBE_HARDWARE; c <= MISC_HARDWARE; c++) {
+        if (HasOfferedUnit(player, c)) {
+            equipmentIndex = c;
+            unit = FirstResearchableUnit(player, c);
+            return;
+        }
+    }
+
+    equipmentIndex = PROBE_HARDWARE;
+    unit = 0;
 }
 
 
@@ -434,7 +662,7 @@ int CycleResearchableUnit(const BuzzData& player, int equipmentIndex,
     for (int k = 0; k < n; k++) {
         i = ((i + dir) % n + n) % n;
 
-        if (IsResearchable(list[i])) {
+        if (IsOffered(player, list[i])) {
             return i;
         }
     }
