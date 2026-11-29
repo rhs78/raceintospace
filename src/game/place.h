@@ -1,6 +1,8 @@
 #ifndef PLACE_H
 #define PLACE_H
 
+#include <string>
+
 enum MainMenuOption {
     MAIN_NEW_GAME = 0,
     MAIN_OLD_GAME,
@@ -16,8 +18,9 @@ void Draw_Mis_Stats(int plr, int index, int mode);
 void PatchMe(char plr, int x, int y, char prog, char poff);
 void BigHardMe(char plr, int x, int y, char hw, char unit, char sh);
 void AstFaces(char plr, int x, int y, char face);
+/** hwFile: mission history icon of the hardware (catalog), "" for the classic one. */
 void SmHardMe(char plr, int x, int y, char prog, char planet,
-              unsigned char coff);
+              unsigned char coff, const std::string& hwFile = std::string());
 int BChoice(int plr, int qty, char* Name, char* Imx,
             bool mayEscape = true);
 int MainMenuChoice();

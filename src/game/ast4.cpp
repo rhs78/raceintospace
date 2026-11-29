@@ -40,6 +40,7 @@
 #include "filesystem.h"
 #include "game_main.h"
 #include "hardware.h"
+#include "hardware_images.h"
 #include "logging.h"
 #include "pace.h"
 #include "place.h"
@@ -208,7 +209,7 @@ void DrawProgs(char plr, char prog)
 
         if (entry != nullptr && !entry->images.aprog.empty()) {
             snprintf(filename, sizeof(filename), "%s",
-                     entry->images.aprog.c_str());
+                     HardwareImageFile(*entry, ImageKind::Aprog).c_str());
         } else {
             snprintf(filename, sizeof(filename),
                      "images/aprog/aprog.%d.%d.png", plr, prog);

@@ -23,6 +23,7 @@
 
 #include "game_main.h"
 #include "hardware_catalog.h"
+#include "hardware_images.h"
 #include "macros.h"
 #include "mission_util.h"
 #include "options.h"
@@ -638,6 +639,23 @@ int CapsuleImageSlot(int player, int mannedIndex)
 
 
 /**
+ * The mission history icon file (images.mhist) of a program, resolved like
+ * all catalog images (placeholder if missing); "" if the position holds no
+ * catalog program.
+ */
+std::string HardwareIconFile(int player, int category, int unit)
+{
+    const HardwareEntry* e = HardwareEntryAt(player, category, unit);
+
+    if (e == nullptr || e->images.mhistFile.empty()) {
+        return std::string();
+    }
+
+    return HardwareImageFile(*e, ImageKind::Mhist);
+}
+
+
+/**
  * Which of the three classic probe images (orbital 0, interplanetary 1,
  * lunar 2) shows a probe, per its role; -1 for no probe or a probe without
  * such a role.  The mission history images exist for these three only.
@@ -1086,4 +1104,96 @@ int ProgramCrewCapacity(int program)
     const HardwareEntry* e = HardwareEntryAt(0, MANNED_HARDWARE,
                                              ProgramToMannedIndex(program));
     return e == nullptr ? 0 : e->crew;
+}
+
+
+/**
+ * True if one of the sequence keys (seq.json / fseq.json, format
+ * "<3 digits><step letter><side U|S><anim id>...") belongs to the animation
+ * id of a side.
+ */
+bool AnimIdHasClips(const std::vector<std::string>& sequenceKeys, int player,
+                    const std::string& animId)
+{
+    const char side = (player == 0) ? 'U' : 'S';
+
+    for (const std::string& key : sequenceKeys) {
+        if (key.size() >= 7 && key[4] == side && key.compare(5, 2, animId) == 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+/**
+ * The animation id written to the program (Equipment::ID): the entry's own
+ * anim_id while the sequence files hold clips for it, else anim_fallback.
+ */
+std::string EffectiveAnimId(const HardwareEntry& entry)
+{
+    if (entry.animFallback.empty()) {
+        return entry.animId;
+    }
+
+    if (Assets != nullptr) {
+        std::vector<std::string> keys;
+
+        for (const MissionSequenceKey& k : Assets->sSeq) {
+            keys.push_back(k.MissionIdSequence);
+        }
+
+        for (const MissionSequenceKey& k : Assets->fSeq) {
+            keys.push_back(k.MissionIdSequence);
+        }
+
+        if (AnimIdHasClips(keys, entry.player, entry.animId)) {
+            return entry.animId;
+        }
+    }
+
+    return entry.animFallback;
+}
+
+
+/**
+ * Programs the AI treats like a classic program: additional programs (no
+ * legacy slot) of the same role and crew size, mirrored by the AI's
+ * purchases and research of the classic program.  Only the first classic
+ * program of a role and crew size has twins, so each extra program is
+ * bought once.  Empty in the classic scenario.
+ *
+ * \return  list positions of the twins.
+ */
+std::vector<int> AiExtraTwins(int plr, int category, int unit)
+{
+    std::vector<int> twins;
+    const HardwareEntry* e = HardwareEntryAt(plr, category, unit);
+
+    if (e == nullptr || e->legacyIdx < 0) {
+        return twins;
+    }
+
+    for (int i = 0;; i++) {
+        const HardwareEntry* x = HardwareEntryAt(plr, category, i);
+
+        if (x == nullptr) {
+            break;
+        }
+
+        if (x->role != e->role || x->crew != e->crew) {
+            continue;
+        }
+
+        if (x->legacyIdx >= 0) {
+            if (i < unit) {
+                return std::vector<int>();   // not the first of its kind
+            }
+        } else if (x->researchable) {
+            twins.push_back(i);
+        }
+    }
+
+    return twins;
 }

@@ -38,6 +38,7 @@
 #include "filesystem.h"
 #include "game_main.h"
 #include "hardware.h"
+#include "hardware_images.h"
 #include "hardware_catalog.h"
 #include "gamedata.h"
 #include "logging.h"
@@ -279,9 +280,20 @@ void PatchMe(char plr, int x, int y, char prog, char poff)
     char filename[128];
     snprintf(filename, sizeof(filename), "images/patches/patches.but.%d.png",
              (int) patchNum);
+    std::string patchFile(filename);
+
+    // The catalog names the patch files (template with the patch number);
+    // missing files show the placeholder.
+    if (Data != nullptr && plr >= 0 && plr < NUM_PLAYERS) {
+        const HardwareEntry* e = HardwareEntryAt(plr, MANNED_HARDWARE, prog);
+
+        if (e != nullptr && !e->images.patch.empty()) {
+            patchFile = HardwareImageFile(*e, ImageKind::Patch, poff);
+        }
+    }
 
     boost::shared_ptr<display::PalettizedSurface> patch(
-        Filesystem::readImage(filename));
+        Filesystem::readImage(patchFile));
     patch->exportPalette(32, 32 + (32 - 1));  // [32, 64) color palette
     display::graphics.screen()->draw(patch, x, y);
 }
@@ -364,7 +376,7 @@ void AstFaces(char plr, int x, int y, char face)
  * \throws runtime_error  if Filesystem is unable to load the image.
  */
 void SmHardMe(char plr, int x, int y, char prog, char planet,
-              unsigned char coff)
+              unsigned char coff, const std::string& hwFile)
 {
     coff = 64; //
     int patch = (planet > 0) ? planet - 1 : (7 + plr * 8 + prog);
@@ -373,20 +385,23 @@ void SmHardMe(char plr, int x, int y, char prog, char planet,
 
     char filename[128];
     snprintf(filename, sizeof(filename), "images/mhist/mhist.but.%d.png", patch);
+    // A catalog image replaces the classic hardware icon (not the planets).
+    const std::string file = (planet == 0 && !hwFile.empty())
+                             ? hwFile : std::string(filename);
     boost::shared_ptr<display::PalettizedSurface> image(
-        Filesystem::readImage(filename));
+        Filesystem::readImage(file));
 
     image->exportPalette(coff, coff + 63);
     display::graphics.screen()->draw(image, x, y);
 
     // Planets may show an interplanetary probe as well.
     if (planet > 0 && prog == 6) {
-        SmHardMe(plr, x + planet * 2, y + 5, prog, 0, coff);
+        SmHardMe(plr, x + planet * 2, y + 5, prog, 0, coff, hwFile);
     }
 
     // Earth & the Moon can have a wider variety of spacecraft.
     if (planet == 7 || planet == 6) {
-        SmHardMe(plr, x + planet * 2, y + 5, prog, 0, coff);
+        SmHardMe(plr, x + planet * 2, y + 5, prog, 0, coff, hwFile);
     }
 }
 
@@ -409,13 +424,13 @@ void BigHardMe(char plr, int x, int y, char hw, char unit, char sh)
 
     if (sh == 0) {
         boost::shared_ptr<display::PalettizedSurface> image(
-            Filesystem::readImage(entry->images.rd));
+            Filesystem::readImage(HardwareImageFile(*entry, ImageKind::Rd)));
 
         image->exportPalette(32, 2 + 33);
         display::graphics.screen()->draw(image, x, y);
     } else {
         boost::shared_ptr<display::PalettizedSurface> image(
-            Filesystem::readImage(entry->images.liftoff));
+            Filesystem::readImage(HardwareImageFile(*entry, ImageKind::Liftoff)));
 
         image->exportPalette(32, 2 + 63);
         display::graphics.screen()->draw(image, x, y);

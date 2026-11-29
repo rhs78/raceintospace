@@ -916,7 +916,14 @@ BOOST_AUTO_TEST_CASE(anim_ids_match_sequence_keys)
                               + std::to_string(e.legacyIdx));
         }
 
-        if (!used.count({sideLetter, e.animId})) {
+        if (!e.animFallback.empty()) {
+            // new animation id: the clips of the fallback are used until
+            // the sequence files hold their own
+            BOOST_CHECK_MESSAGE(used.count({sideLetter, e.animFallback}),
+                                e.id << " anim_fallback has clips");
+            BOOST_CHECK_MESSAGE(!used.count({sideLetter, e.animId}),
+                                e.id << " anim_id has no own clips yet");
+        } else if (!used.count({sideLetter, e.animId})) {
             unused.insert(e.id);
         }
     }

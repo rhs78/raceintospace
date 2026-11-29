@@ -56,6 +56,19 @@ bool HasLaunchVehicle(const MissionType& mission);
 Equipment* MissionEquipment(int player, const MissionType& mission,
                             MissionHardwareType slot);
 int ProbeImageSlot(int player, int probeIndex);
+
+/** Extra programs the AI buys and researches along with a classic one. */
+std::vector<int> AiExtraTwins(int plr, int category, int unit);
+
+/** True if the sequence keys (seq/fseq) hold clips for an animation id. */
+bool AnimIdHasClips(const std::vector<std::string>& sequenceKeys, int player,
+                    const std::string& animId);
+
+/** Equipment::ID of a program: anim_id, or anim_fallback without own clips. */
+std::string EffectiveAnimId(const HardwareEntry& entry);
+
+/** Mission history icon file of a program ("" if none, see HardwareImageFile). */
+std::string HardwareIconFile(int player, int category, int unit);
 int CapsuleImageSlot(int player, int mannedIndex);
 int ProgramToMannedIndex(int program);
 int MannedIndexToProgram(int mannedIndex);
