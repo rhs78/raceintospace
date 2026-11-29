@@ -274,3 +274,13 @@ Autoplay (`doc/fork/autoplay.md`): Lauf `--scenario historical_us` (⚠ sobald d
 | 3 | Wie viele Flüge pro X-15 (`lifetime_flights`) und wie wird Wartung gesperrt? | 10 Flüge, eine Runde Sperre nach Teilfehlschlag; Werte nach Probespielen anpassen (keine historische Grundlage). |
 | 4 | Punktwert und Schwelle der Prestige-Kategorie „über 100 km“: eigene Kategorie oder Zusatz zu „Man in Space“? | Eigene Kategorie, 6 Punkte, nur einmal vergeben; vorher X-15-Daten (Höhe, Datum) gegen Primärquellen prüfen. |
 | 5 | Soll die X-15 eine Rettungsmöglichkeit (`abort_system`) haben? | Nein (`none`) mit Notlandung als Abbruch; vermeidet neues Rettungssystem, passt zum Risiko des Programms. |
+
+## 6. Entscheidungen des Besitzers (29.11.2026)
+
+| Nr. | Entscheidung |
+|---|---|
+| 1 | Vorlagen immer wählbar; Datum nur Anzeige, kleiner Bonus bei Flug innerhalb ±6 Monaten |
+| 2 | Unbemannte und Tierflüge (MR-1A, MR-2, MA-4, MA-5) als Vorlagen, nach den bemannten; Tiere nur im Text |
+| 3 | X-15: 10 Flüge Lebensdauer, eine Runde Wartung nach Teilfehlschlag (Spielwert) |
+| 4 | Eigene Prestige-Kategorie „über 100 km“, 6 Punkte, einmalig |
+| 5 | X-15 mit Schleudersitz (`ejection_seats`), nur in niedriger Höhe wirksam; sonst Notlandung als Abbruch (⚠ Einsatzbereich vor Umsetzung belegen) |
