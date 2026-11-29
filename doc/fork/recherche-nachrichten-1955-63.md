@@ -143,3 +143,8 @@ Anzahl der Einträge: 56 (einige Zeilen bündeln zwei Daten derselben Mission).
 - Rice-Rede und Schirra-Flug (Umläufe) tragen ⚠: Zitat bzw. Details nicht gegen Primärquelle geprüft.
 - Die Spielstruktur (Saison = Halbjahr, 6 US-/4 Sowjet-Meldungen pro Jahr) erlaubt nur eine Auswahl; Entscheidung nötig, ob historische Meldungen den generischen Weltnachrichten-Pool ersetzen oder ergänzen.
 - Opferzahl Nedelin: Quellen 54 bis ca. 126; Text sollte keine Zahl nennen oder "dutzende" verwenden.
+
+## 5. Entscheidungen des Besitzers (29.11.2026)
+
+- Historische Nachrichten nur zu Hintergrundereignissen (Politik, Organisation, Personal) und als bedingte Ereignisse (z. B. Kennedy-Rede nur nach sowjetischem Erstflug im Spiel). Starts und Erstleistungen bleiben Sache des Spiels.
+- Historische Nachrichten ergänzen die allgemeinen Weltnachrichten, sie ersetzen sie nicht.
