@@ -284,3 +284,24 @@ Autoplay (`doc/fork/autoplay.md`): Lauf `--scenario historical_us` (⚠ sobald d
 | 3 | X-15: 10 Flüge Lebensdauer, eine Runde Wartung nach Teilfehlschlag (Spielwert) |
 | 4 | Eigene Prestige-Kategorie „über 100 km“, 6 Punkte, einmalig |
 | 5 | X-15 mit Schleudersitz (`ejection_seats`), nur in niedriger Höhe wirksam; sonst Notlandung als Abbruch (⚠ Einsatzbereich vor Umsetzung belegen) |
+
+## 7. X-15-Fakten (geprüft)
+
+Stand 29.11.2026. Quellen per Abruf geprüft; ⚠ = nicht oder nur teilweise belegt. Hinweis: Entscheidung 5 (Abschnitt 6) nennt „nur in niedriger Höhe wirksam“. Belegt ist: Sitz ausgelegt bis Mach 4 / 120.000 ft (ca. 37 km), also deutlich unter 100 km.
+
+| Fakt | Wert | Quelle (URL) |
+|---|---|---|
+| Schleudersitz | Ja; ausgelegt bis Mach 4 und 120.000 ft (ca. 37 km); nie im Programm benutzt. Konstrukteure sahen das Flugzeug selbst als beste Rettungskapsel | https://en.wikipedia.org/wiki/North_American_X-15 ; https://history.nasa.gov/hyperrev-x15/ch-2.html (Grenzen laut Suchtreffer; Seite selbst nicht abgerufen ⚠) |
+| Druckanzug | Ja, Vollanzug (David Clark MC-2, später A/P22S-2), Stickstoff-Druck; NASA nennt „first practical full pressure suit“ | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf ; https://en.wikipedia.org/wiki/North_American_X-15 |
+| Trägerflugzeuge | Zwei B-52: NB-52A (52-003, „The High and Mighty One“) und NB-52B (52-008, „The Challenger“, später „Balls 8“) | https://en.wikipedia.org/wiki/North_American_X-15 |
+| Abwurf | ca. 45.000 ft (ca. 13,7 km), ab ca. 500 mph (ca. 800 km/h) | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf |
+| Erster Gleitflug | 8.6.1959, Scott Crossfield | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf |
+| Erster Motorflug | 17.9.1959, Scott Crossfield (ältere XLR-11) | https://en.wikipedia.org/wiki/North_American_X-15 (NASA-Faktenblatt nennt Datum nicht ⚠) |
+| Flüge über 100 km | 2, beide Joseph A. Walker: Flug 90, 19.7.1963, 106,1 km (65,9 mi); Flug 91, 22.8.1963, 108,0 km (67,1 mi; 354.200 ft) | https://en.wikipedia.org/wiki/North_American_X-15 ; 354.200 ft am 22.8.1963 bestätigt: NASA-Faktenblatt (URL oben) |
+| Flüge gesamt / gebaute Maschinen | 199 Flüge; 3 Flugzeuge; letzter Flug 24.10.1968 (W. Dana) | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf |
+| Tödlicher Unfall | 15.11.1967, Maj. Michael J. Adams, siebter Flug, X-15-3 (Flug 191): Trudeln, nicht abfangbar im inversen Sturz wegen Fehler im adaptiven Flugregelsystem; Zelle zerbrach (ca. 60.000 ft) | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf ; https://en.wikipedia.org/wiki/North_American_X-15 |
+| Crossfield-Landeunfall | 5.11.1959, X-15-2 (56-6671): Triebwerksbrand/Brennkammerexplosion beim Start, Notlandung auf Rosamond Dry Lake mit vollen Resttreibstoffen (ca. 1.000 lb Übergewicht), Rumpf brach hinter dem Cockpit; Ursachenangaben der Quellen weichen ab (Gewicht vs. zu schnelles Fahrwerk-Ausfahren) ⚠; Crossfield unverletzt | https://www.nasa.gov/image-article/x-15-accident/ ; https://www.aftc.af.mil/News/On-This-Day-in-Test-History/Article-Display-Test-History/Article/2372621/november-5-1959-test-pilot-scott-crossfield/ (nur über Suchzusammenfassung ⚠) |
+| Landeplatz | Rogers Dry Lake bei Edwards AFB bei allen Flügen vorgesehen (Bugrad ohne Lenkung, Kufen) | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf |
+| Notlandeseen | Mehrere vorab bestimmte Seen entlang der „High Range“; belegt: Mud Lake, Nev. (Notlandung McKay, 9.11.1962; Fahrwerk brach, Überschlag) und Rosamond Dry Lake (1959). Vollständige Liste nicht geprüft ⚠ | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf |
+| Antriebsdauer | 80 bis 120 s (XLR-99: ca. 80 s mit Standard-Tankfüllung) | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf ; https://en.wikipedia.org/wiki/North_American_X-15 |
+| Gesamtflugdauer | typisch 8 bis 12 min, Rest antriebslos, Gleitlandung mit ca. 200 mph | https://www.nasa.gov/centers/dryden/pdf/120306main_FS-052-DFRC.pdf |
