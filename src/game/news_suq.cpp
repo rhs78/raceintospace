@@ -721,7 +721,9 @@ char REvent(char plr)
         break;
 
     case 65:  // Gemini or Voskhod will cost additional 2MB's per spacecraft
-        if (pData.Manned[MANNED_HW_TWO_MAN_CAPSULE].Num < 0) {
+        // (the scenario's list may be shorter than the classic one)
+        if (int(pData.Manned.size()) <= MANNED_HW_TWO_MAN_CAPSULE
+            || pData.Manned[MANNED_HW_TWO_MAN_CAPSULE].Num < 0) {
             return 1;
         }
 
@@ -729,7 +731,10 @@ char REvent(char plr)
         break;
 
     case 83:  // Apollo or Soyuz will cost additional 3MB's per spacecraft
-        if (pData.Manned[MANNED_HW_THREE_MAN_CAPSULE].Num < 0) return 1;
+        if (int(pData.Manned.size()) <= MANNED_HW_THREE_MAN_CAPSULE
+            || pData.Manned[MANNED_HW_THREE_MAN_CAPSULE].Num < 0) {
+            return 1;
+        }
 
         pData.Manned[MANNED_HW_THREE_MAN_CAPSULE].UnitCost += 3;
         break;

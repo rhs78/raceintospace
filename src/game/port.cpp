@@ -440,8 +440,9 @@ void UpdatePortOverlays()
             pData.Port[PORT_Satellite] = 1;
         }
 
-        if (pData.Manned[MANNED_HW_TWO_MAN_MODULE].Num >= 0 
-            || pData.Manned[MANNED_HW_ONE_MAN_MODULE].Num >= 0) {
+        if (pData.Manned.size() >= size_t(MANNED_HW_COUNT)
+            && (pData.Manned[MANNED_HW_TWO_MAN_MODULE].Num >= 0 
+                || pData.Manned[MANNED_HW_ONE_MAN_MODULE].Num >= 0)) {
             pData.Port[PORT_LM] = 1;
         }
 

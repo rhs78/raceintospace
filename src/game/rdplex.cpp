@@ -1334,6 +1334,13 @@ void RDHelpWarnings(int plr)
     static bool WarningKickerShown = false;
     static bool WarningVABShown = false;
 
+    // The hints refer to the classic programs; a scenario with shorter
+    // lists has none of them.
+    if (Data->P[plr].Manned.size() < size_t(MANNED_HW_COUNT)
+        || Data->P[plr].Misc.size() <= size_t(MISC_HW_DOCKING_MODULE)) {
+        return;
+    }
+
     // These two warnings are here on the principle that normally
     // you would have both DMs and EVA suits before prototyping
     // your lunar landing craft.
