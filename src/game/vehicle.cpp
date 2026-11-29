@@ -26,6 +26,7 @@
 #include "data.h"
 #include "game_main.h"
 #include "hardware.h"
+#include "hardware_images.h"
 #include "hardware_catalog.h"
 
 
@@ -310,7 +311,6 @@ int Vehicle::sprite() const
         return 0;
     }
 
-    const int sprite = mSecondary ? entry->images.vabSpriteBoosters
-                       : entry->images.vabSprite;
+    const int sprite = VabSpriteId(*entry, mSecondary);
     return sprite >= 0 ? sprite : 0;
 }

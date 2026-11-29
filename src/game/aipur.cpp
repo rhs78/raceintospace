@@ -751,7 +751,19 @@ void CheckAdv(char plr)
  @param index The unit index is the type hardware in the specified class
 
  */
+static void RDaffordUnit(char plr, int equipment_class, int index);
+
 void RDafford(char plr, int equipment_class, int index)
+{
+    RDaffordUnit(plr, equipment_class, index);
+
+    // Additional programs of the same role are researched along with it.
+    for (int twin : AiExtraTwins(plr, equipment_class, index)) {
+        RDaffordUnit(plr, equipment_class, twin);
+    }
+}
+
+static void RDaffordUnit(char plr, int equipment_class, int index)
 {
     BuzzData* pData = &Data->P[plr];
 
@@ -828,7 +840,21 @@ void AIPur(char plr)
  @return 1 Hardware was purchased
 
  */
+static int GenPurUnit(char plr, int hardware_index, int unit_index);
+
 int GenPur(char plr, int hardware_index, int unit_index)
+{
+    const int result = GenPurUnit(plr, hardware_index, unit_index);
+
+    // Additional programs of the same role are bought along with it.
+    for (int twin : AiExtraTwins(plr, hardware_index, unit_index)) {
+        GenPurUnit(plr, hardware_index, twin);
+    }
+
+    return result;
+}
+
+static int GenPurUnit(char plr, int hardware_index, int unit_index)
 {
     bool newProgramStarted = false;
     bool itemPurchased = false;
@@ -892,7 +918,7 @@ int GenPur(char plr, int hardware_index, int unit_index)
         } else {
             if (Rocket.Num == 1 && (Rocket.Safety < Rocket.MaxRD - 15)) {
                 // AI Player does R&D on this purchased item
-                RDafford(plr, ROCKET_HARDWARE, unit_index);
+                RDaffordUnit(plr, ROCKET_HARDWARE, unit_index);
                 pData->Buy[ROCKET_HARDWARE][unit_index] = 0;  // Reset the record of this?
                 itemPurchased = true;
             } else if (Rocket.Num >= 0) {
@@ -936,7 +962,7 @@ int GenPur(char plr, int hardware_index, int unit_index)
         } else {
             if (Capsule.Num == 1 && (Capsule.Safety < Capsule.MaxRD - 15)) {
                 // AI Player does R&D on this purchased item
-                RDafford(plr, MANNED_HARDWARE, unit_index);
+                RDaffordUnit(plr, MANNED_HARDWARE, unit_index);
                 pData->Buy[MANNED_HARDWARE][unit_index] = 0;  // reset the record of this?
                 itemPurchased = true;
             } else if (Capsule.Num >= 0) {

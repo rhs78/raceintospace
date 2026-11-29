@@ -946,7 +946,9 @@ void DrawMisHist(char plr, int turn)
                 planet = 0;  // Don't draw a planet icon.
                 prog = CapsuleImageSlot(plr, mission.Hard[PAD_A][Mission_Capsule]);
                 SmHardMe(plr, 44 + 38 * mon, 50 + 40 * temp,
-                         prog, planet, 64);
+                         prog, planet, 64,
+                         HardwareIconFile(plr, MANNED_HARDWARE,
+                                          mission.Hard[PAD_A][Mission_Capsule]));
             }
 
             int8_t pmis = mission.MissionCode;
@@ -975,7 +977,9 @@ void DrawMisHist(char plr, int turn)
 
             prog = CapsuleImageSlot(plr, mission.Hard[PAD_B][Mission_Capsule]);
             SmHardMe(plr, 44 + (38 + offset) * mon, 50 + 40 * temp,
-                     prog, planet, 64);
+                     prog, planet, 64,
+                     HardwareIconFile(plr, MANNED_HARDWARE,
+                                      mission.Hard[PAD_B][Mission_Capsule]));
         } else {
             // Single-launch missions
 
@@ -1036,7 +1040,12 @@ void DrawMisHist(char plr, int turn)
                         mtext);
             // For Interplanetary Probes (prog == 6), SmHardMe draws
             // both the planet and probe icon.
-            SmHardMe(plr, 44 + 49 * mon, 50 + 40 * temp, prog, planet, 64);
+            SmHardMe(plr, 44 + 49 * mon, 50 + 40 * temp, prog, planet, 64,
+                     (mission.Hard[PAD_A][Mission_Capsule] != -1)
+                     ? HardwareIconFile(plr, MANNED_HARDWARE,
+                                        mission.Hard[PAD_A][Mission_Capsule])
+                     : HardwareIconFile(plr, PROBE_HARDWARE,
+                                        mission.Hard[PAD_A][Mission_Probe]));
         }
 
         temp++;

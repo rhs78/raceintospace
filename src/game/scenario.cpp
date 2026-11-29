@@ -737,8 +737,9 @@ Equipment MakeEquipment(const HardwareCatalog& catalog, int catalogIndex,
     Equipment e{};
     e.CatalogIndex = int16_t(catalogIndex);
     strntcpy(e.Name, entry.name.c_str(), sizeof(e.Name));
-    e.ID[0] = entry.animId[0];
-    e.ID[1] = entry.animId[1];
+    const std::string animId = EffectiveAnimId(entry);
+    e.ID[0] = animId[0];
+    e.ID[1] = animId[1];
     e.unused_IDX[0] = e.ID[0];
     e.unused_IDX[1] = e.ID[1];
     e.Safety = st.safety;

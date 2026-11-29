@@ -205,3 +205,27 @@ Aspect ratio: 16:9
 | feste Positionen für Video und Einblendungen im Kontrollzentrum | Etappe 7 |
 | Missionsvideos 160×100, 8 Bilder/s, Ton getrennt | Etappe 8 |
 | ein Kontrollzentrum pro Seite (keine Epochen) | Etappe 7 |
+
+---
+
+## Bilder für NEUE Hardware (Schritt 4f)
+
+Neue Raketen, Sonden und Kapseln bekommen ihre Bilder über Dateinamen im Hardware-Katalog
+(`data/gamedata/hardware.json`, Block `images`). Legen Sie die Dateien unter genau dem dort
+genannten Namen in den Custom-Ordner (Abschnitt 2), z. B. `custom/images/hw/ares/rd.png`; ohne
+Codeänderung ersetzt das Bild den grauen Platzhalter. Welche Dateien fehlen, zeigt
+`python3 tools/media/grafik_bedarf.py` (Datei `doc/fork/grafik-bedarf-auto.xlsx`, Spalte Status).
+
+| Bildart | Größe | Transparenz |
+|---|---|---|
+| `rd` | 104x77 | nein |
+| `liftoff` | 100x80 | Index 224 |
+| `vab`, `vab_boosters` | frei (Rakete ca. 24x70) | Index 0 |
+| `aprog` | 80x50 | Index 0 |
+| `patch` (5 Stück) | 30x31 | Index 32 |
+| `mhist` | 9x7 | Index 64 |
+| `intel` | 157x100 | Index 0 |
+
+Mit `bild_konvertieren.py` erzeugen Sie Größe und Palette. Optional kann neben `name.png` eine Datei
+`name@4x.png` (vierfache Auflösung) liegen; sie wird vorerst nur vorgemerkt. Videos: neue `anim_id`
+mit `anim_fallback`, siehe `grafik-anbindung.md`.

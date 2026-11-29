@@ -43,6 +43,7 @@
 #include "game_main.h"
 #include "hardware.h"
 #include "hardware_buttons.h"
+#include "hardware_images.h"
 #include "logging.h"
 #include "mission_util.h"
 #include "pace.h"
@@ -1077,6 +1078,21 @@ void DrawIntelImage(char plr, char poff)
              "images/intel/intel.but.%d.png",
              (int)poff + 1);
 
+    // Program images (probe, rocket, capsule, misc: 7 slots each) are named
+    // by the hardware catalog; missing files show the placeholder.
+    std::string imageFile(filename);
+    {
+        const int slot = (poff >= 28 && plr == 1) ? poff - 28 : poff;
+
+        if (slot >= 0 && slot < 28 && Data != nullptr) {
+            const HardwareEntry* e = HardwareEntryAt(plr, slot / 7, slot % 7);
+
+            if (e != nullptr && !e->images.intel.empty()) {
+                imageFile = HardwareImageFile(*e, ImageKind::Intel);
+            }
+        }
+    }
+
     // If the image cannot be written, report the error and continue.
     // These images use transparent backgrounds, overlaid on the
     // Intel background. It won't have the right appearance, but
@@ -1084,9 +1100,9 @@ void DrawIntelImage(char plr, char poff)
     boost::shared_ptr<display::PalettizedSurface> image;
 
     try {
-        image = Filesystem::readImage(filename);
+        image = Filesystem::readImage(imageFile);
     } catch (const std::runtime_error &err) {
-        CAT_ERROR(filesys, "error loading %s: %s", filename, err.what());
+        CAT_ERROR(filesys, "error loading %s: %s", imageFile.c_str(), err.what());
         return;
     }
 

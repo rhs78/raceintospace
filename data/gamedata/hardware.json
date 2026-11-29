@@ -22,7 +22,10 @@
       "images": {
         "rd": "images/rd/rdfull.but.0.png",
         "liftoff": "images/liftoff.abz.USP0.png",
-        "vab_sprite": 9
+        "vab_sprite": 9,
+        "vab": "images/hw/classic/vab/US_09.png",
+        "mhist": "images/mhist/mhist.but.12.png",
+        "intel": "images/intel/intel.but.1.png"
       },
       "help_id": "i201",
       "legacy": {
@@ -63,7 +66,10 @@
       "images": {
         "rd": "images/rd/rdfull.but.1.png",
         "liftoff": "images/liftoff.abz.USP1.png",
-        "vab_sprite": 10
+        "vab_sprite": 10,
+        "vab": "images/hw/classic/vab/US_10.png",
+        "mhist": "images/mhist/mhist.but.13.png",
+        "intel": "images/intel/intel.but.2.png"
       },
       "help_id": "i203",
       "legacy": {
@@ -105,7 +111,10 @@
       "images": {
         "rd": "images/rd/rdfull.but.2.png",
         "liftoff": "images/liftoff.abz.USP2.png",
-        "vab_sprite": 11
+        "vab_sprite": 11,
+        "vab": "images/hw/classic/vab/US_11.png",
+        "mhist": "images/mhist/mhist.but.14.png",
+        "intel": "images/intel/intel.but.3.png"
       },
       "help_id": "i205",
       "legacy": {
@@ -148,7 +157,10 @@
         "rd": "images/rd/rdfull.but.8.png",
         "liftoff": "images/liftoff.abz.USR0.png",
         "vab_sprite": 0,
-        "vab_sprite_boosters": 4
+        "vab_sprite_boosters": 4,
+        "vab": "images/hw/classic/vab/US_00.png",
+        "vab_boosters": "images/hw/classic/vab/US_04.png",
+        "intel": "images/intel/intel.but.8.png"
       },
       "help_id": "i207",
       "legacy": {
@@ -194,7 +206,10 @@
         "rd": "images/rd/rdfull.but.9.png",
         "liftoff": "images/liftoff.abz.USR1.png",
         "vab_sprite": 1,
-        "vab_sprite_boosters": 5
+        "vab_sprite_boosters": 5,
+        "vab": "images/hw/classic/vab/US_01.png",
+        "vab_boosters": "images/hw/classic/vab/US_05.png",
+        "intel": "images/intel/intel.but.9.png"
       },
       "help_id": "i209",
       "legacy": {
@@ -245,7 +260,10 @@
         "rd": "images/rd/rdfull.but.10.png",
         "liftoff": "images/liftoff.abz.USR2.png",
         "vab_sprite": 2,
-        "vab_sprite_boosters": 6
+        "vab_sprite_boosters": 6,
+        "vab": "images/hw/classic/vab/US_02.png",
+        "vab_boosters": "images/hw/classic/vab/US_06.png",
+        "intel": "images/intel/intel.but.10.png"
       },
       "help_id": "i211",
       "legacy": {
@@ -295,7 +313,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.11.png",
         "liftoff": "images/liftoff.abz.USR3.png",
-        "vab_sprite": 3
+        "vab_sprite": 3,
+        "vab": "images/hw/classic/vab/US_03.png",
+        "intel": "images/intel/intel.but.11.png"
       },
       "help_id": "i213",
       "legacy": {
@@ -343,7 +363,8 @@
       "anim_id": "R4",
       "images": {
         "rd": "images/rd/rdfull.but.12.png",
-        "liftoff": "images/liftoff.abz.USR4.png"
+        "liftoff": "images/liftoff.abz.USR4.png",
+        "intel": "images/intel/intel.but.12.png"
       },
       "help_id": "i215",
       "legacy": {
@@ -391,7 +412,11 @@
         "vab_sprite": 13,
         "aprog": "images/aprog/aprog.0.1.png",
         "patch_base": 0,
-        "mhist": 7
+        "mhist_slot": 7,
+        "vab": "images/hw/classic/vab/US_13.png",
+        "patch": "images/patches/patches.but.{n+0}.png",
+        "mhist": "images/mhist/mhist.but.7.png",
+        "intel": "images/intel/intel.but.15.png"
       },
       "help_id": "i217",
       "legacy": {
@@ -454,7 +479,11 @@
         "vab_sprite": 14,
         "aprog": "images/aprog/aprog.0.2.png",
         "patch_base": 10,
-        "mhist": 8
+        "mhist_slot": 8,
+        "vab": "images/hw/classic/vab/US_14.png",
+        "patch": "images/patches/patches.but.{n+10}.png",
+        "mhist": "images/mhist/mhist.but.8.png",
+        "intel": "images/intel/intel.but.16.png"
       },
       "help_id": "i219",
       "legacy": {
@@ -523,7 +552,11 @@
         "vab_sprite": 15,
         "aprog": "images/aprog/aprog.0.3.png",
         "patch_base": 20,
-        "mhist": 9
+        "mhist_slot": 9,
+        "vab": "images/hw/classic/vab/US_15.png",
+        "patch": "images/patches/patches.but.{n+20}.png",
+        "mhist": "images/mhist/mhist.but.9.png",
+        "intel": "images/intel/intel.but.17.png"
       },
       "help_id": "i221",
       "legacy": {
@@ -587,7 +620,11 @@
         "vab_sprite": 16,
         "aprog": "images/aprog/aprog.0.4.png",
         "patch_base": 30,
-        "mhist": 10
+        "mhist_slot": 10,
+        "vab": "images/hw/classic/vab/US_16.png",
+        "patch": "images/patches/patches.but.{n+30}.png",
+        "mhist": "images/mhist/mhist.but.10.png",
+        "intel": "images/intel/intel.but.18.png"
       },
       "help_id": "i223",
       "legacy": {
@@ -629,7 +666,11 @@
         "vab_sprite": 17,
         "aprog": "images/aprog/aprog.0.5.png",
         "patch_base": 40,
-        "mhist": 11
+        "mhist_slot": 11,
+        "vab": "images/hw/classic/vab/US_17.png",
+        "patch": "images/patches/patches.but.{n+40}.png",
+        "mhist": "images/mhist/mhist.but.11.png",
+        "intel": "images/intel/intel.but.19.png"
       },
       "help_id": "i225",
       "legacy": {
@@ -682,7 +723,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.21.png",
         "liftoff": "images/liftoff.abz.USC5.png",
-        "vab_sprite": 18
+        "vab_sprite": 18,
+        "vab": "images/hw/classic/vab/US_18.png",
+        "intel": "images/intel/intel.but.20.png"
       },
       "help_id": "i227",
       "legacy": {
@@ -724,7 +767,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.22.png",
         "liftoff": "images/liftoff.abz.USC6.png",
-        "vab_sprite": 19
+        "vab_sprite": 19,
+        "vab": "images/hw/classic/vab/US_19.png",
+        "intel": "images/intel/intel.but.21.png"
       },
       "help_id": "i229",
       "legacy": {
@@ -765,7 +810,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.24.png",
         "liftoff": "images/liftoff.abz.USM0.png",
-        "vab_sprite": 20
+        "vab_sprite": 20,
+        "vab": "images/hw/classic/vab/US_20.png",
+        "intel": "images/intel/intel.but.22.png"
       },
       "help_id": "i231",
       "legacy": {
@@ -803,7 +850,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.25.png",
         "liftoff": "images/liftoff.abz.USM1.png",
-        "vab_sprite": 21
+        "vab_sprite": 21,
+        "vab": "images/hw/classic/vab/US_21.png",
+        "intel": "images/intel/intel.but.23.png"
       },
       "help_id": "i233",
       "legacy": {
@@ -842,7 +891,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.26.png",
         "liftoff": "images/liftoff.abz.USM2.png",
-        "vab_sprite": 22
+        "vab_sprite": 22,
+        "vab": "images/hw/classic/vab/US_22.png",
+        "intel": "images/intel/intel.but.24.png"
       },
       "help_id": "i235",
       "legacy": {
@@ -881,7 +932,8 @@
       "anim_id": "M3",
       "images": {
         "rd": "images/rd/rdfull.but.27.png",
-        "liftoff": "images/liftoff.abz.USM3.png"
+        "liftoff": "images/liftoff.abz.USM3.png",
+        "intel": "images/intel/intel.but.25.png"
       },
       "help_id": "i237",
       "legacy": {
@@ -907,7 +959,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.28.png",
         "liftoff": "images/liftoff.abz.USM4.png",
-        "vab_sprite": 12
+        "vab_sprite": 12,
+        "vab": "images/hw/classic/vab/US_12.png",
+        "intel": "images/intel/intel.but.26.png"
       },
       "help_id": "i239",
       "legacy": {
@@ -933,7 +987,8 @@
       "anim_id": "M5",
       "images": {
         "rd": "images/rd/rdfull.but.29.png",
-        "liftoff": "images/liftoff.abz.USM5.png"
+        "liftoff": "images/liftoff.abz.USM5.png",
+        "intel": "images/intel/intel.but.27.png"
       },
       "help_id": "i241",
       "legacy": {
@@ -960,7 +1015,10 @@
       "images": {
         "rd": "images/rd/rdfull.but.32.png",
         "liftoff": "images/liftoff.abz.SVP0.png",
-        "vab_sprite": 9
+        "vab_sprite": 9,
+        "vab": "images/hw/classic/vab/SV_09.png",
+        "mhist": "images/mhist/mhist.but.20.png",
+        "intel": "images/intel/intel.but.29.png"
       },
       "help_id": "i202",
       "legacy": {
@@ -1001,7 +1059,10 @@
       "images": {
         "rd": "images/rd/rdfull.but.33.png",
         "liftoff": "images/liftoff.abz.SVP1.png",
-        "vab_sprite": 10
+        "vab_sprite": 10,
+        "vab": "images/hw/classic/vab/SV_10.png",
+        "mhist": "images/mhist/mhist.but.21.png",
+        "intel": "images/intel/intel.but.30.png"
       },
       "help_id": "i204",
       "legacy": {
@@ -1043,7 +1104,10 @@
       "images": {
         "rd": "images/rd/rdfull.but.34.png",
         "liftoff": "images/liftoff.abz.SVP2.png",
-        "vab_sprite": 11
+        "vab_sprite": 11,
+        "vab": "images/hw/classic/vab/SV_11.png",
+        "mhist": "images/mhist/mhist.but.22.png",
+        "intel": "images/intel/intel.but.31.png"
       },
       "help_id": "i206",
       "legacy": {
@@ -1086,7 +1150,10 @@
         "rd": "images/rd/rdfull.but.40.png",
         "liftoff": "images/liftoff.abz.SVR0.png",
         "vab_sprite": 0,
-        "vab_sprite_boosters": 4
+        "vab_sprite_boosters": 4,
+        "vab": "images/hw/classic/vab/SV_00.png",
+        "vab_boosters": "images/hw/classic/vab/SV_04.png",
+        "intel": "images/intel/intel.but.36.png"
       },
       "help_id": "i208",
       "legacy": {
@@ -1132,7 +1199,10 @@
         "rd": "images/rd/rdfull.but.41.png",
         "liftoff": "images/liftoff.abz.SVR1.png",
         "vab_sprite": 1,
-        "vab_sprite_boosters": 5
+        "vab_sprite_boosters": 5,
+        "vab": "images/hw/classic/vab/SV_01.png",
+        "vab_boosters": "images/hw/classic/vab/SV_05.png",
+        "intel": "images/intel/intel.but.37.png"
       },
       "help_id": "i210",
       "legacy": {
@@ -1183,7 +1253,10 @@
         "rd": "images/rd/rdfull.but.42.png",
         "liftoff": "images/liftoff.abz.SVR2.png",
         "vab_sprite": 2,
-        "vab_sprite_boosters": 6
+        "vab_sprite_boosters": 6,
+        "vab": "images/hw/classic/vab/SV_02.png",
+        "vab_boosters": "images/hw/classic/vab/SV_06.png",
+        "intel": "images/intel/intel.but.38.png"
       },
       "help_id": "i212",
       "legacy": {
@@ -1233,7 +1306,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.43.png",
         "liftoff": "images/liftoff.abz.SVR3.png",
-        "vab_sprite": 3
+        "vab_sprite": 3,
+        "vab": "images/hw/classic/vab/SV_03.png",
+        "intel": "images/intel/intel.but.39.png"
       },
       "help_id": "i214",
       "legacy": {
@@ -1282,7 +1357,8 @@
       "anim_id": "R4",
       "images": {
         "rd": "images/rd/rdfull.but.44.png",
-        "liftoff": "images/liftoff.abz.SVR4.png"
+        "liftoff": "images/liftoff.abz.SVR4.png",
+        "intel": "images/intel/intel.but.40.png"
       },
       "help_id": "i216",
       "legacy": {
@@ -1330,7 +1406,11 @@
         "vab_sprite": 13,
         "aprog": "images/aprog/aprog.1.1.png",
         "patch_base": 50,
-        "mhist": 15
+        "mhist_slot": 15,
+        "vab": "images/hw/classic/vab/SV_13.png",
+        "patch": "images/patches/patches.but.{n+50}.png",
+        "mhist": "images/mhist/mhist.but.15.png",
+        "intel": "images/intel/intel.but.43.png"
       },
       "help_id": "i218",
       "legacy": {
@@ -1393,7 +1473,11 @@
         "vab_sprite": 14,
         "aprog": "images/aprog/aprog.1.2.png",
         "patch_base": 60,
-        "mhist": 16
+        "mhist_slot": 16,
+        "vab": "images/hw/classic/vab/SV_14.png",
+        "patch": "images/patches/patches.but.{n+60}.png",
+        "mhist": "images/mhist/mhist.but.16.png",
+        "intel": "images/intel/intel.but.44.png"
       },
       "help_id": "i220",
       "legacy": {
@@ -1462,7 +1546,11 @@
         "vab_sprite": 15,
         "aprog": "images/aprog/aprog.1.3.png",
         "patch_base": 70,
-        "mhist": 17
+        "mhist_slot": 17,
+        "vab": "images/hw/classic/vab/SV_15.png",
+        "patch": "images/patches/patches.but.{n+70}.png",
+        "mhist": "images/mhist/mhist.but.17.png",
+        "intel": "images/intel/intel.but.45.png"
       },
       "help_id": "i222",
       "legacy": {
@@ -1527,7 +1615,11 @@
         "vab_sprite": 16,
         "aprog": "images/aprog/aprog.1.4.png",
         "patch_base": 80,
-        "mhist": 18
+        "mhist_slot": 18,
+        "vab": "images/hw/classic/vab/SV_16.png",
+        "patch": "images/patches/patches.but.{n+80}.png",
+        "mhist": "images/mhist/mhist.but.18.png",
+        "intel": "images/intel/intel.but.46.png"
       },
       "help_id": "i224",
       "legacy": {
@@ -1569,7 +1661,11 @@
         "vab_sprite": 17,
         "aprog": "images/aprog/aprog.1.5.png",
         "patch_base": 90,
-        "mhist": 19
+        "mhist_slot": 19,
+        "vab": "images/hw/classic/vab/SV_17.png",
+        "patch": "images/patches/patches.but.{n+90}.png",
+        "mhist": "images/mhist/mhist.but.19.png",
+        "intel": "images/intel/intel.but.47.png"
       },
       "help_id": "i226",
       "legacy": {
@@ -1622,7 +1718,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.53.png",
         "liftoff": "images/liftoff.abz.SVC5.png",
-        "vab_sprite": 18
+        "vab_sprite": 18,
+        "vab": "images/hw/classic/vab/SV_18.png",
+        "intel": "images/intel/intel.but.48.png"
       },
       "help_id": "i228",
       "legacy": {
@@ -1664,7 +1762,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.54.png",
         "liftoff": "images/liftoff.abz.SVC6.png",
-        "vab_sprite": 19
+        "vab_sprite": 19,
+        "vab": "images/hw/classic/vab/SV_19.png",
+        "intel": "images/intel/intel.but.49.png"
       },
       "help_id": "i230",
       "legacy": {
@@ -1705,7 +1805,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.56.png",
         "liftoff": "images/liftoff.abz.SVM0.png",
-        "vab_sprite": 20
+        "vab_sprite": 20,
+        "vab": "images/hw/classic/vab/SV_20.png",
+        "intel": "images/intel/intel.but.50.png"
       },
       "help_id": "i232",
       "legacy": {
@@ -1743,7 +1845,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.57.png",
         "liftoff": "images/liftoff.abz.SVM1.png",
-        "vab_sprite": 21
+        "vab_sprite": 21,
+        "vab": "images/hw/classic/vab/SV_21.png",
+        "intel": "images/intel/intel.but.51.png"
       },
       "help_id": "i234",
       "legacy": {
@@ -1781,7 +1885,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.58.png",
         "liftoff": "images/liftoff.abz.SVM2.png",
-        "vab_sprite": 22
+        "vab_sprite": 22,
+        "vab": "images/hw/classic/vab/SV_22.png",
+        "intel": "images/intel/intel.but.52.png"
       },
       "help_id": "i236",
       "legacy": {
@@ -1820,7 +1926,8 @@
       "anim_id": "M3",
       "images": {
         "rd": "images/rd/rdfull.but.59.png",
-        "liftoff": "images/liftoff.abz.SVM3.png"
+        "liftoff": "images/liftoff.abz.SVM3.png",
+        "intel": "images/intel/intel.but.53.png"
       },
       "help_id": "i238",
       "legacy": {
@@ -1846,7 +1953,9 @@
       "images": {
         "rd": "images/rd/rdfull.but.60.png",
         "liftoff": "images/liftoff.abz.SVM4.png",
-        "vab_sprite": 12
+        "vab_sprite": 12,
+        "vab": "images/hw/classic/vab/SV_12.png",
+        "intel": "images/intel/intel.but.54.png"
       },
       "help_id": "i240",
       "legacy": {
@@ -1872,7 +1981,8 @@
       "anim_id": "M5",
       "images": {
         "rd": "images/rd/rdfull.but.61.png",
-        "liftoff": "images/liftoff.abz.SVM5.png"
+        "liftoff": "images/liftoff.abz.SVM5.png",
+        "intel": "images/intel/intel.but.55.png"
       },
       "help_id": "i242",
       "legacy": {
@@ -1895,11 +2005,14 @@
       "can_dock": false,
       "direct_ascent": false,
       "accepts_boosters": false,
-      "anim_id": "P0",
+      "anim_id": "P9",
+      "anim_fallback": "P0",
       "images": {
-        "rd": "images/rd/rdfull.but.0.png",
-        "liftoff": "images/liftoff.abz.USP0.png",
-        "vab_sprite": 9
+        "rd": "images/hw/test/US.TEST_PROBE.rd.png",
+        "liftoff": "images/hw/test/US.TEST_PROBE.liftoff.png",
+        "vab": "images/hw/test/US.TEST_PROBE.vab.png",
+        "mhist": "images/hw/test/US.TEST_PROBE.mhist.png",
+        "intel": "images/hw/test/US.TEST_PROBE.intel.png"
       },
       "help_id": "i201",
       "probe_type": "satellite",
@@ -1924,12 +2037,15 @@
       "direct_ascent": false,
       "reach": "translunar",
       "accepts_boosters": false,
-      "anim_id": "R0",
+      "anim_id": "R9",
+      "anim_fallback": "R0",
       "images": {
-        "rd": "images/rd/rdfull.but.8.png",
-        "liftoff": "images/liftoff.abz.USR0.png",
-        "vab_sprite": 0,
-        "vab_sprite_boosters": 4
+        "rd": "images/hw/test/US.TEST_ROCKET.rd.png",
+        "liftoff": "images/hw/test/US.TEST_ROCKET.liftoff.png",
+        "vab": "images/hw/test/US.TEST_ROCKET.vab.png",
+        "vab_boosters": "images/hw/test/US.TEST_ROCKET.vab_boosters.png",
+        "mhist": "images/hw/test/US.TEST_ROCKET.mhist.png",
+        "intel": "images/hw/test/US.TEST_ROCKET.intel.png"
       },
       "help_id": "i207",
       "test_only": true
@@ -1949,11 +2065,14 @@
       "can_dock": false,
       "direct_ascent": false,
       "accepts_boosters": false,
-      "anim_id": "P0",
+      "anim_id": "P9",
+      "anim_fallback": "P0",
       "images": {
-        "rd": "images/rd/rdfull.but.32.png",
-        "liftoff": "images/liftoff.abz.SVP0.png",
-        "vab_sprite": 9
+        "rd": "images/hw/test/SV.TEST_PROBE.rd.png",
+        "liftoff": "images/hw/test/SV.TEST_PROBE.liftoff.png",
+        "vab": "images/hw/test/SV.TEST_PROBE.vab.png",
+        "mhist": "images/hw/test/SV.TEST_PROBE.mhist.png",
+        "intel": "images/hw/test/SV.TEST_PROBE.intel.png"
       },
       "help_id": "i202",
       "probe_type": "satellite",
@@ -1978,12 +2097,15 @@
       "direct_ascent": false,
       "reach": "translunar",
       "accepts_boosters": false,
-      "anim_id": "R0",
+      "anim_id": "R9",
+      "anim_fallback": "R0",
       "images": {
-        "rd": "images/rd/rdfull.but.40.png",
-        "liftoff": "images/liftoff.abz.SVR0.png",
-        "vab_sprite": 0,
-        "vab_sprite_boosters": 4
+        "rd": "images/hw/test/SV.TEST_ROCKET.rd.png",
+        "liftoff": "images/hw/test/SV.TEST_ROCKET.liftoff.png",
+        "vab": "images/hw/test/SV.TEST_ROCKET.vab.png",
+        "vab_boosters": "images/hw/test/SV.TEST_ROCKET.vab_boosters.png",
+        "mhist": "images/hw/test/SV.TEST_ROCKET.mhist.png",
+        "intel": "images/hw/test/SV.TEST_ROCKET.intel.png"
       },
       "help_id": "i208",
       "test_only": true
@@ -2005,14 +2127,16 @@
       "can_dock": false,
       "direct_ascent": false,
       "accepts_boosters": false,
-      "anim_id": "C0",
+      "anim_id": "C9",
+      "anim_fallback": "C0",
       "images": {
-        "rd": "images/rd/rdfull.but.16.png",
-        "liftoff": "images/liftoff.abz.USC0.png",
-        "vab_sprite": 13,
-        "aprog": "images/aprog/aprog.0.1.png",
-        "patch_base": 0,
-        "mhist": 7
+        "rd": "images/hw/test/US.TEST_CAPSULE.rd.png",
+        "liftoff": "images/hw/test/US.TEST_CAPSULE.liftoff.png",
+        "vab": "images/hw/test/US.TEST_CAPSULE.vab.png",
+        "aprog": "images/hw/test/US.TEST_CAPSULE.aprog.png",
+        "patch": "images/hw/test/US.TEST_CAPSULE.patch.{n}.png",
+        "mhist": "images/hw/test/US.TEST_CAPSULE.mhist.png",
+        "intel": "images/hw/test/US.TEST_CAPSULE.intel.png"
       },
       "help_id": "i217",
       "max_future_duration": 2,
@@ -2041,14 +2165,16 @@
       "can_dock": false,
       "direct_ascent": false,
       "accepts_boosters": false,
-      "anim_id": "C0",
+      "anim_id": "C9",
+      "anim_fallback": "C0",
       "images": {
-        "rd": "images/rd/rdfull.but.48.png",
-        "liftoff": "images/liftoff.abz.SVC0.png",
-        "vab_sprite": 13,
-        "aprog": "images/aprog/aprog.1.1.png",
-        "patch_base": 50,
-        "mhist": 15
+        "rd": "images/hw/test/SV.TEST_CAPSULE.rd.png",
+        "liftoff": "images/hw/test/SV.TEST_CAPSULE.liftoff.png",
+        "vab": "images/hw/test/SV.TEST_CAPSULE.vab.png",
+        "aprog": "images/hw/test/SV.TEST_CAPSULE.aprog.png",
+        "patch": "images/hw/test/SV.TEST_CAPSULE.patch.{n}.png",
+        "mhist": "images/hw/test/SV.TEST_CAPSULE.mhist.png",
+        "intel": "images/hw/test/SV.TEST_CAPSULE.intel.png"
       },
       "help_id": "i218",
       "max_future_duration": 2,

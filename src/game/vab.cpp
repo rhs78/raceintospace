@@ -52,6 +52,7 @@
 #include "game_main.h"
 #include "gamedata.h"
 #include "hardware.h"
+#include "hardware_images.h"
 #include "hardware_catalog.h"
 #include "logging.h"
 #include "mission_util.h"
@@ -119,6 +120,25 @@ struct MDA {
 
 // Create MI vector
 std::vector<MDA> MI (S_VAB);
+
+// Rectangles of the sprites appended to the sheet for hardware without a
+// sprite position of its own (VabSpriteId() >= 28), per player.  Filled by
+// LoadVABSprite().
+std::vector<MDA> MIExtra[2];
+
+/** The rectangle of a sprite in the (extended) VAB sheet of a player. */
+const MDA& SpriteRect(int plr, int img)
+{
+    static const MDA none = {0, 0, 0, 0, 0};
+
+    if (img >= VAB_CLASSIC_SPRITES) {
+        const size_t k = size_t(img - VAB_CLASSIC_SPRITES);
+        return (plr >= 0 && plr < 2 && k < MIExtra[plr].size())
+               ? MIExtra[plr][k] : none;
+    }
+
+    return MI[plr * VAB_CLASSIC_SPRITES + (img < 0 ? 0 : img)];
+}
 
 /* ID for the Vab sprite images. Serves as an index into each player's
  * section of vtable.json, which contains the struct MDA data for
@@ -215,20 +235,119 @@ void LoadMIVals() {
  * \param plr  0 for the USA sprite, 1 for the USSR sprite.
  * \throws runtime_error  if Filesystem unable to load the sprite.
  */
+namespace
+{
+
+/** Copy the palette indices of an image into a legacy surface (opaque). */
+void BlitIndices(display::LegacySurface& dst, int dstWidth, int dstHeight,
+                 const display::PalettizedSurface& src, int x, int y)
+{
+    const SDL_Surface* s = src.surface();
+    const uint8_t* in = static_cast<const uint8_t*>(s->pixels);
+
+    for (int row = 0; row < s->h; row++) {
+        if (y + row < 0 || y + row >= dstHeight) {
+            continue;
+        }
+
+        for (int col = 0; col < s->w; col++) {
+            if (x + col >= 0 && x + col < dstWidth) {
+                dst.pixels()[(y + row) * dstWidth + x + col] =
+                    in[row * s->pitch + col];
+            }
+        }
+    }
+}
+
+} // namespace
+
+
 boost::shared_ptr<display::LegacySurface> LoadVABSprite(const char plr)
 {
-    boost::shared_ptr<display::LegacySurface> surface;
-
-    surface = boost::shared_ptr<display::LegacySurface>(new display::LegacySurface(display::graphics.WIDTH, display::graphics.HEIGHT));
-
     char filename[128];
     snprintf(filename, sizeof(filename), "images/vab.img.%d.png", plr);
 
     boost::shared_ptr<display::PalettizedSurface> sprite(
         Filesystem::readImage(filename));
 
+    // The hardware images are single files named by the catalog.  Those of
+    // the classic hardware replace their rectangle of the sheet (identical
+    // pixels unless the player provides his own image of the same size);
+    // images of other hardware are appended below the sheet.
+    const HardwareCatalog& catalog = GetHardwareCatalog();
+    const int sheetHeight = std::max<int>(sprite->height(),
+                                          int(display::graphics.HEIGHT));
+    const int width = display::graphics.WIDTH;
+    std::vector<boost::shared_ptr<display::PalettizedSurface>> extraImages;
+    int height = sheetHeight;
+
+    MIExtra[int(plr)].clear();
+
+    for (const VabExtraSprite& x : VabExtraSprites(catalog, plr)) {
+        const ImageKind kind = x.boosters ? ImageKind::VabBoosters
+                               : ImageKind::Vab;
+        boost::shared_ptr<display::PalettizedSurface> image(
+            Filesystem::readImage(HardwareImageFile(*x.entry, kind)));
+        MDA r;
+        r.x1 = 0;
+        r.y1 = height;
+        r.x2 = std::min<int>(image->width(), width) - 1;
+        r.y2 = height + image->height() - 1;
+        r.yOffset = 0;
+        MIExtra[int(plr)].push_back(r);
+        extraImages.push_back(image);
+        height += image->height() + 1;
+    }
+
+    boost::shared_ptr<display::LegacySurface> surface(
+        new display::LegacySurface(width, height));
+    surface->clear(0);
+
     surface->palette().copy_from(sprite->palette());
     surface->draw(sprite, 0, 0);
+
+    for (const HardwareEntry& e : catalog.entries()) {
+        if (e.player != plr) {
+            continue;
+        }
+
+        for (int variant = 0; variant < 2; variant++) {
+            const int id = variant ? e.images.vabSpriteBoosters
+                           : e.images.vabSprite;
+            const ImageKind kind = variant ? ImageKind::VabBoosters
+                                   : ImageKind::Vab;
+
+            if (id < 0 || CatalogImageName(e, kind).empty()) {
+                continue;
+            }
+
+            const ImageLookup file = LookupHardwareImage(e, kind);
+
+            if (file.placeholder) {
+                continue;  // keep the sheet's own pixels
+            }
+
+            const MDA& r = SpriteRect(plr, id);
+            boost::shared_ptr<display::PalettizedSurface> image(
+                Filesystem::readImage(file.file));
+
+            if (int(image->width()) == r.x2 - r.x1 + 1
+                && int(image->height()) == r.y2 - r.y1 + 1) {
+                BlitIndices(*surface, width, height, *image, r.x1, r.y1);
+            } else {
+                LOG_WARNING("VAB image %s has size %dx%d, expected %dx%d; "
+                            "keeping the classic image",
+                            file.file.c_str(), int(image->width()),
+                            int(image->height()), r.x2 - r.x1 + 1,
+                            r.y2 - r.y1 + 1);
+            }
+        }
+    }
+
+    for (size_t i = 0; i < extraImages.size(); i++) {
+        const MDA& r = MIExtra[int(plr)][i];
+        BlitIndices(*surface, width, height, *extraImages[i], r.x1, r.y1);
+    }
 
     // Export the sprite palette to the display here to prevent any
     // palette mismatch errors.
@@ -719,16 +838,16 @@ void DispVA(char plr, char payload, const display::LegacySurface* hw)
 
     for (int i = 0; i < 4; i++) {
         if (VAS[payload][i].img > 1) {
-            TotY += MI[plr * 28 + VAS[payload][i].img].y2 -
-                    MI[plr * 28 + VAS[payload][i].img].y1 + 1;
+            TotY += SpriteRect(plr, VAS[payload][i].img).y2 -
+                    SpriteRect(plr, VAS[payload][i].img).y1 + 1;
         }
     }
 
     /* Load proper (casing) background into buffer */
-    int x1 = MI[plr * 28 + casing].x1;
-    int y1 = MI[plr * 28 + casing].y1;
-    int x2 = MI[plr * 28 + casing].x2;
-    int y2 = MI[plr * 28 + casing].y2;
+    int x1 = SpriteRect(plr, casing).x1;
+    int y1 = SpriteRect(plr, casing).y1;
+    int x2 = SpriteRect(plr, casing).x2;
+    int y2 = SpriteRect(plr, casing).y2;
     int casingWidth = x2 - x1 + 1;
     int casingHeight = y2 - y1 + 1;
 
@@ -775,7 +894,7 @@ void DispVA(char plr, char payload, const display::LegacySurface* hw)
             VAS[payload][Mission_Capsule].img == VabImg_OneManCapsule) {
             IncY = 0;
         } else {
-            IncY = MI[plr * 28 + VAS[payload][Mission_Capsule].img].yOffset;
+            IncY = SpriteRect(plr, VAS[payload][Mission_Capsule].img).yOffset;
         }
     }
 
@@ -784,10 +903,10 @@ void DispVA(char plr, char payload, const display::LegacySurface* hw)
         if (VAS[payload][i].img <= 0) continue;
         
         uint8_t img = VAS[payload][i].img;
-        int x1 = MI[plr * 28 + img].x1;
-        int y1 = MI[plr * 28 + img].y1;
-        int x2 = MI[plr * 28 + img].x2;
-        int y2 = MI[plr * 28 + img].y2;
+        int x1 = SpriteRect(plr, img).x1;
+        int y1 = SpriteRect(plr, img).y1;
+        int x2 = SpriteRect(plr, img).x2;
+        int y2 = SpriteRect(plr, img).y2;
         int w2 = x2 - x1 + 1;
         int h2 = y2 - y1 + 1;
         int cx = casingWidth / 2 - w2 / 2 - 1;  // Center on x axis
@@ -810,21 +929,21 @@ void DispVA(char plr, char payload, const display::LegacySurface* hw)
     // If using a large casing, fill the unused space at the bottom
     // with fiery rocket power!
     if (casing == VabImg_CasingLarge) {
-        int x1 = MI[plr * 28 + VabImg_FillerLarge].x1;
-        int y1 = MI[plr * 28 + VabImg_FillerLarge].y1;
-        int x2 = MI[plr * 28 + VabImg_FillerLarge].x2;
+        int x1 = SpriteRect(plr, VabImg_FillerLarge).x1;
+        int y1 = SpriteRect(plr, VabImg_FillerLarge).y1;
+        int x2 = SpriteRect(plr, VabImg_FillerLarge).x2;
         int y2 = MIN(y1 + (casingHeight - IncY - 1),
-                     MI[plr * 28 + VabImg_FillerLarge].y2);
+                     SpriteRect(plr, VabImg_FillerLarge).y2);
         int w2 = x2 - x1 + 1;
         int cx = casingWidth / 2 - w2 / 2 - 1;
         local2.copyFrom(hw, x1, y1, x2, y2, cx, IncY);
 
         local.maskCopy(&local2, 0, display::LegacySurface::SourceNotEqual);
 
-        int x1_2 = MI[plr * 28 + VabImg_ShroudLarge].x1;
-        int y1_2 = MI[plr * 28 + VabImg_ShroudLarge].y1;
-        int x2_2 = MI[plr * 28 + VabImg_ShroudLarge].x2;
-        int y2_2 = MI[plr * 28 + VabImg_ShroudLarge].y2;
+        int x1_2 = SpriteRect(plr, VabImg_ShroudLarge).x1;
+        int y1_2 = SpriteRect(plr, VabImg_ShroudLarge).y1;
+        int x2_2 = SpriteRect(plr, VabImg_ShroudLarge).x2;
+        int y2_2 = SpriteRect(plr, VabImg_ShroudLarge).y2;
         int h2 = y2 - y1 + 1;
 
         local2.copyFrom(hw, x1_2, y1_2, x2_2, y2_2, 0, casingHeight - h2);
@@ -832,10 +951,10 @@ void DispVA(char plr, char payload, const display::LegacySurface* hw)
         local.maskCopy(&local2, 0, display::LegacySurface::SourceNotEqual);
     } else {
         // There is no small filler defined, so skip to the shroud.
-        int x1 = MI[plr * 28 + VabImg_ShroudSmall].x1;
-        int y1 = MI[plr * 28 + VabImg_ShroudSmall].y1;
-        int x2 = MI[plr * 28 + VabImg_ShroudSmall].x2;
-        int y2 = MI[plr * 28 + VabImg_ShroudSmall].y2;
+        int x1 = SpriteRect(plr, VabImg_ShroudSmall).x1;
+        int y1 = SpriteRect(plr, VabImg_ShroudSmall).y1;
+        int x2 = SpriteRect(plr, VabImg_ShroudSmall).x2;
+        int y2 = SpriteRect(plr, VabImg_ShroudSmall).y2;
         int h2 = y2 - y1 + 1;
         local2.copyFrom(hw, x1, y1, x2, y2, 0, casingHeight - h2);
 
@@ -870,10 +989,10 @@ void DispVA(char plr, char payload, const display::LegacySurface* hw)
  */
 void DispRck(char plr, char wh, const display::LegacySurface* hw)
 {
-    int x1 = MI[plr * 28 + wh].x1;
-    int y1 = MI[plr * 28 + wh].y1;
-    int x2 = MI[plr * 28 + wh].x2;
-    int y2 = MI[plr * 28 + wh].y2;
+    int x1 = SpriteRect(plr, wh).x1;
+    int y1 = SpriteRect(plr, wh).y1;
+    int x2 = SpriteRect(plr, wh).x2;
+    int y2 = SpriteRect(plr, wh).y2;
     int w = x2 - x1 + 1;
     int h = y2 - y1 + 1;
     int middle_w = 282 - w / 2;
@@ -1021,7 +1140,7 @@ void AddHardware(char plr, char slot, const HardwareEntry& e, int sprite = -1)
     }
 
     VVals(plr, slot, HardwareProgram(plr, category, unit), unit,
-          sprite >= 0 ? sprite : e.images.vabSprite);
+          sprite >= 0 ? sprite : VabSpriteId(e));
 }
 
 /** Add the program at a list position to the current VAS row. */
@@ -1029,7 +1148,7 @@ void AddListHardware(char plr, char slot, int category, int unit)
 {
     const HardwareEntry* e = HardwareEntryAt(plr, category, unit);
     VVals(plr, slot, HardwareProgram(plr, category, unit), unit,
-          e ? e->images.vabSprite : -1);
+          e ? VabSpriteId(*e) : -1);
 }
 
 /** The docking module of the player as the payload of a new VAS row. */
@@ -1088,7 +1207,7 @@ void AddKickerChoices(char plr, const std::vector<std::string>& kickers,
         NextVasRow();
         // TODO: Check this out - seems like the sprite image should be
         // Kicker-B's.
-        AddHardware(plr, Mission_Kicker, kickerB, kickerA.images.vabSprite);
+        AddHardware(plr, Mission_Kicker, kickerB, VabSpriteId(kickerA));
         return;
     }
 

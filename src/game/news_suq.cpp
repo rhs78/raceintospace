@@ -25,6 +25,7 @@
 #include "astros.h"
 #include "Buzz_inc.h"
 #include "game_main.h"
+#include "hardware.h"
 #include "mission_util.h"
 #include "news.h"
 #include "news_sup.h"
@@ -365,37 +366,42 @@ char REvent(char plr)
 
     // Drop Safety  ------------------------------------
 
-    case 20:  /* the most advanced rocket program is affected.
+    case 20: {  /* the most advanced rocket program is affected.
                  drop the safety factor in half. */
         evflag = 0;
 
-        for (i = 3; i >= 0; i--) {
-            if (pData.Rocket[i].Num >= 0 && pData.Rocket[i].Safety > 50) {
+        // The launchers (classic positions 0-3, then additional ones),
+        // the most advanced last.
+        const std::vector<int> launchers = HardwareIndicesByRole(plr, HardwareRole::Launcher);
+
+        for (auto it = launchers.rbegin(); it != launchers.rend(); ++it) {
+            if (pData.Rocket[*it].Num >= 0 && pData.Rocket[*it].Safety > 50) {
                 evflag++;
             }
         }
 
         if (!evflag) return 1;
 
-        for (i = 3; i >= 0; i--) {
-            if (pData.Rocket[i].Num >= 0 && pData.Rocket[i].Safety > 50) {
-                evflag = pData.Rocket[i].Safety / 2;
-                pData.Rocket[i].Safety -= evflag;
-                strcpy(&Name[0], &pData.Rocket[i].Name[0]);
+        for (auto it = launchers.rbegin(); it != launchers.rend(); ++it) {
+            if (pData.Rocket[*it].Num >= 0 && pData.Rocket[*it].Safety > 50) {
+                evflag = pData.Rocket[*it].Safety / 2;
+                pData.Rocket[*it].Safety -= evflag;
+                strcpy(&Name[0], &pData.Rocket[*it].Name[0]);
                 break;
             }
         }
         break;
+    }
 
     // Increase Safety   ------------------------------------
 
     case 21:  // Probes' and Sats' Max SF and RD up 5% */
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < (int) pData.Probe.size(); i++) {
             pData.Probe[i].MaxRD += 5;
             pData.Probe[i].MaxSafety += 5;
         }
 
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < (int) pData.Probe.size(); i++) {
             if (pData.Probe[i].MaxSafety >= 99) {
                 pData.Probe[i].MaxSafety = 99;
             }
@@ -473,7 +479,7 @@ char REvent(char plr)
         break;
 
     case 29:  // set the delay of the rockets to 2 == one year
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < (int) pData.Rocket.size(); i++) {
             pData.Rocket[i].Delay = 2;
         }
         break;
@@ -740,8 +746,10 @@ char REvent(char plr)
         break;
 
     case 80:  // Can't Deliver any Cap/Mods this year
-        for (i = 0; i < 5; i++) {
-            pData.Manned[i].Delay = 2;
+        for (i = 0; i < (int) pData.Manned.size(); i++) {
+            if (!HasRole(pData.Manned[i], HardwareRole::Lander)) {
+                pData.Manned[i].Delay = 2;
+            }
         }
         break;
 

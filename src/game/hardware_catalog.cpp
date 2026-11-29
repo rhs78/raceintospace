@@ -323,6 +323,7 @@ HardwareEntry ParseEntry(const Json::Value& v)
 
     e.prestigeFirst = OptString(v, "prestige_first");
     e.animId = RequireString(v, "anim_id", e.id);
+    e.animFallback = OptString(v, "anim_fallback");
 
     const Json::Value& img = Require(v, "images", e.id);
 
@@ -336,7 +337,12 @@ HardwareEntry ParseEntry(const Json::Value& v)
     e.images.vabSpriteBoosters = OptIntOrNone(img, "vab_sprite_boosters");
     e.images.aprog = OptString(img, "aprog");
     e.images.patchBase = OptIntOrNone(img, "patch_base");
-    e.images.mhist = OptIntOrNone(img, "mhist");
+    e.images.mhist = OptIntOrNone(img, "mhist_slot");
+    e.images.vab = OptString(img, "vab");
+    e.images.vabBoosters = OptString(img, "vab_boosters");
+    e.images.patch = OptString(img, "patch");
+    e.images.mhistFile = OptString(img, "mhist");
+    e.images.intel = OptString(img, "intel");
 
     e.helpId = RequireString(v, "help_id", e.id);
 
@@ -607,6 +613,17 @@ void HardwareCatalog::Validate() const
             || e.animId[1] < '0' || e.animId[1] > '9') {
             Fail(e.id, "anim_id must be '" + std::string(1, CATEGORY_LETTERS[cat])
                  + "<digit>', got '" + e.animId + "'");
+        }
+
+        // anim_fallback: same format, another id of the same category
+        if (!e.animFallback.empty()
+            && (e.animFallback.size() != 2
+                || e.animFallback[0] != CATEGORY_LETTERS[cat]
+                || e.animFallback[1] < '0' || e.animFallback[1] > '9'
+                || e.animFallback == e.animId)) {
+            Fail(e.id, "anim_fallback must be another '"
+                 + std::string(1, CATEGORY_LETTERS[cat]) + "<digit>', got '"
+                 + e.animFallback + "'");
         }
 
         if (e.crew < 0 || e.crew > 7) {

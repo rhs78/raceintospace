@@ -237,6 +237,24 @@ Strategien der KI (`aimast.cpp`, `aimis.cpp`, `aipur.cpp`: kaufen und planen nur
 Zufallsereignisse in `news_suq.cpp`. Klassische Programme behalten ihre Positionen; angehängte Einträge
 stören sie nicht.
 
+### Stand Schritt 4f (umgesetzt)
+
+**Grafikanbindung:** Alle Bildarten (`rd`, `liftoff`, `vab`, `aprog`, `patch`, `mhist`, `intel`) werden über
+Dateinamen aus dem Katalog geladen, fehlende Dateien durch Platzhalter ersetzt, `name@4x.png` wird vorgemerkt
+(Einzelheiten und Namensschema: `grafik-anbindung.md`, Abschnitt „Umsetzungsstand“). Die Montagehalle hängt
+Bilder neuer Hardware unter den Sprite-Bogen (Kennung ab 28). `anim_fallback` nennt die Videokennung, deren
+Clips gelten, bis eigene Clips in `seq.json`/`fseq.json` stehen.
+
+**KI:** `GenPur` und `RDafford` (`aipur.cpp`) kaufen und erforschen zusätzlich die „Zwillinge“ des
+klassischen Programms (`AiExtraTwins`: Programme ohne klassischen Platz mit gleicher Rolle und Besatzungsstärke;
+nur das erste klassische Programm dieser Art hat Zwillinge). Das klassische Szenario hat keine Zwillinge und
+verhält sich unverändert. Die Zufallsereignisse in `news_suq.cpp` (Sicherheitsverlust der Rakete, Sonden,
+Lieferverzug) laufen über Rollen bzw. die ganze Liste.
+
+**Weiterhin positionsabhängig:** Hafenbild (`port.cpp`), Prestige-Auswertung der Hardware-Statistik
+(`hardef.cpp`, größenunabhängig, Zusatzprogramme ohne eigene Zeile), Intel-Auswahl (`HarIntel`: 7 Plätze je
+Kategorie), Strategieentscheidungen in `aimast.cpp`/`aimis.cpp` über klassische Positionen.
+
 ## 6. Tests
 
 - **Goldene Tests:** Für das Szenario „Klassisch“ liefern alle bisherigen Funktionen

@@ -45,7 +45,15 @@ struct HardwareImages {
     int vabSpriteBoosters = -1; /**< VabSprite index with boosters, -1 if none */
     std::string aprog;          /**< astronaut program image, "" if none */
     int patchBase = -1;         /**< first patch image index, -1 if none */
-    int mhist = -1;             /**< mission history image, -1 if none */
+    int mhist = -1;             /**< mission history image slot, -1 if none (JSON "mhist_slot") */
+
+    // Image file names (stage 4f).  Every kind is resolved by file name,
+    // see hardware_images.h.  "" means the entry names no file (placeholder).
+    std::string vab;            /**< VAB sprite (rocket, probe, capsule ...) */
+    std::string vabBoosters;    /**< VAB sprite of a rocket with boosters */
+    std::string patch;          /**< mission patch template, "{n}" = patch number, "{n+K}" */
+    std::string mhistFile;      /**< mission history image (JSON "mhist") */
+    std::string intel;          /**< intelligence briefing image */
 };
 
 /** One step of the "gradual" technology transfer formula. */
@@ -127,6 +135,9 @@ struct HardwareEntry {
     TechTransfer techTransfer;
     std::string prestigeFirst;  /**< "" if none, else e.g. "OnePerson" */
     std::string animId;         /**< two characters, e.g. "C2" */
+    /** anim_id of an original program whose clips are used while the
+     *  sequence files hold none for animId; "" if none. */
+    std::string animFallback;
     HardwareImages images;
     std::string helpId;         /**< e.g. "i20103" */
     /** Position in the 21 original programs per side (EquipmentIndex and
