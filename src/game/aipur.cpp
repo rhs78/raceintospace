@@ -577,13 +577,10 @@ void TransAstro(char plr, int inx)
     while (true) {
         count = 0;
 
-        if (inx == 5) {
-            max = 4;
-        } else if (inx == 4) {
-            max = 3;
-        } else {
-            max = inx;
-        }
+        // crew size of the program; the positions are filled as in the
+        // classic program of the same pattern
+        max = CrewSize(pData->Manned[inx - 1]);
+        const int pattern = ProgramTemplate(plr, inx);
 
         if (pData->AstroCount == 0) {
             return;
@@ -646,7 +643,7 @@ void TransAstro(char plr, int inx)
                         }
                     
                     // based on [j] an program and position pick best skill
-                    switch (inx) {
+                    switch (pattern) {
                     case 1:
                         w = Skill(plr, 1);
                         break;

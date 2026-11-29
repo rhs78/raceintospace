@@ -263,7 +263,18 @@ void PatchMe(char plr, int x, int y, char prog, char poff)
 {
     int patchNum = (50 * plr) + 10 * prog + poff;
 
-    assert(patchNum >= 0 && patchNum < 110);
+    // Capsules of the catalog have their own set of patches.
+    if (Data != nullptr && plr >= 0 && plr < NUM_PLAYERS) {
+        const HardwareEntry* e = HardwareEntryAt(plr, MANNED_HARDWARE, prog);
+
+        if (e != nullptr && e->images.patchBase >= 0) {
+            patchNum = e->images.patchBase + poff;
+        }
+    }
+
+    if (patchNum < 0 || patchNum >= 110) {
+        patchNum = (50 * plr) + poff;  // outside the images: the first set
+    }
 
     char filename[128];
     snprintf(filename, sizeof(filename), "images/patches/patches.but.%d.png",

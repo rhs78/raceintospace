@@ -357,6 +357,23 @@ void ValidateHardwareState(const Players& data)
         if (p.Crew.size() != rows || p.CrewCount.size() != rows) {
             throw std::out_of_range("crew table has the wrong size");
         }
+
+        // Program numbers (Manned index + 1) must exist in the list.
+        const int programs = int(p.Manned.size());
+        bool ok = true;
+
+        for (int i = 0; i < p.AstroCount; i++) {
+            ok = ok && p.Pool[i].Assign >= 0 && p.Pool[i].Assign <= programs;
+        }
+
+        for (int i = 0; i < MAX_MISSIONS; i++) {
+            ok = ok && p.Mission[i].Prog >= 0 && p.Mission[i].Prog <= programs
+                 && p.Future[i].Prog >= 0 && p.Future[i].Prog <= programs;
+        }
+
+        if (!ok) {
+            throw std::out_of_range("program number is not in the list");
+        }
     }
 }
 
@@ -596,6 +613,27 @@ Equipment* MissionEquipment(int player, const MissionType& mission,
     default:
         return nullptr;
     }
+}
+
+
+/**
+ * Slot (0 to 4) of the mission history image set that shows a capsule: the
+ * image of the capsule's catalog entry (images.mhist), else its list
+ * position for the classic programs, else the first.  The images exist for
+ * five capsules per side only.
+ */
+int CapsuleImageSlot(int player, int mannedIndex)
+{
+    const HardwareEntry* e = HardwareEntryAt(player, MANNED_HARDWARE,
+                                             mannedIndex);
+
+    if (e != nullptr && e->images.mhist >= 7 + 8 * player
+        && e->images.mhist <= 11 + 8 * player) {
+        return e->images.mhist - (7 + 8 * player);
+    }
+
+    return (mannedIndex >= 0 && mannedIndex < MANNED_PROGRAM_COUNT)
+           ? mannedIndex : 0;
 }
 
 

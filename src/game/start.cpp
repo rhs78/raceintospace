@@ -290,7 +290,8 @@ void AssignMissionName(int plr, int pad)
 int AstroConflictsMod(int player, Astros& astro)
 {
     //-2 for each conflict in Jupiter/Minishuttle, -3 in others
-    return -((astro.Assign == 5 || astro.Assign == 4) ? 2 : 3) *
+    const int pattern = ProgramTemplate(player, astro.Assign);
+    return -((pattern == 5 || pattern == 4) ? 2 : 3) *
            CrewConflicts(player, astro);
 }
 
@@ -515,7 +516,8 @@ void AstroTurn()
             /* END OF SEASON - Negative */
 
             /* In Merc for too long */
-            if (spaceman.Assign == 1
+            if (ProgramTemplate(plr, spaceman.Assign) == 1
+                && spaceman.Assign > 0
                 && spaceman.Moved >= 6) {
                 mood -= 4;
             }

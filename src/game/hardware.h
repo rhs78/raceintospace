@@ -56,6 +56,7 @@ bool HasLaunchVehicle(const MissionType& mission);
 Equipment* MissionEquipment(int player, const MissionType& mission,
                             MissionHardwareType slot);
 int ProbeImageSlot(int player, int probeIndex);
+int CapsuleImageSlot(int player, int mannedIndex);
 int ProgramToMannedIndex(int program);
 int MannedIndexToProgram(int mannedIndex);
 

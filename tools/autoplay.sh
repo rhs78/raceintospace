@@ -12,7 +12,7 @@
 #   tools/autoplay.sh --seeds 100 --sampled   # one combination per seed
 #   tools/autoplay.sh --no-build --binary build/debug/raceintospace   # existing binary
 #
-# Runs of the scenario test_extra must fly the additional rocket and probe
+# Runs of the scenario test_extra must fly the additional rocket, probe and capsule
 # at least once (result NOEXTRA otherwise).
 #
 # Options:
@@ -208,8 +208,9 @@ FAILS=0
             res=NOEND
         elif [[ "$name" == *test_extra* ]] \
              && ! { grep -aq '^\[autoplay\] hardware:.*TEST ROCKET' "$log" \
-                    && grep -aq '^\[autoplay\] hardware:.*TEST PROBE' "$log"; }; then
-            # the extra rocket and probe must have flown at least once
+                    && grep -aq '^\[autoplay\] hardware:.*TEST PROBE' "$log" \
+                    && grep -aq '^\[autoplay\] hardware:.*capsule=TEST CAPSULE' "$log"; }; then
+            # the extra rocket, probe and capsule must have flown at least once
             res=NOEXTRA
         else
             res=OK

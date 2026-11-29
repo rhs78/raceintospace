@@ -1226,14 +1226,18 @@ void AIFuture(char plr, char mis, char pad, char* prog)
             prog[i] = 0;
         }
 
-        launch.Prog = prog[0];
+        // Autoplay of a test scenario: the test capsule replaces a
+        // classic one of its pattern now and then.
+        const int crewProg = AutoplayTestProgram(plr, prog[i], mis,
+                                                 launch.Duration);
+        launch.Prog = AutoplayTestProgram(plr, prog[0], mis, launch.Duration);
 
-        if (prog[i] > 0 && plan.Days > 0) {
-            for (int j = 1; j < 6; j++) {
-                DumpAstro(plr, j);
+        if (crewProg > 0 && plan.Days > 0) {
+            for (int program : CrewedPrograms(plr)) {
+                DumpAstro(plr, program + 1);
             }
 
-            TransAstro(plr, prog[i]); //indexed OK
+            TransAstro(plr, crewProg); //indexed OK
 
             int primary_crew = -1;
             if (launch.PCrew != 0) {
@@ -1245,25 +1249,21 @@ void AIFuture(char plr, char mis, char pad, char* prog)
                 backup_crew = launch.BCrew - 1;
             }
 
-            int max = prog[i];
-
-            if (prog[i] > 3) {
-                max = prog[i] - 1;
-            }
+            const int max = CrewSize(pData.Manned[crewProg - 1]);
 
             launch.Men = max;
             int men = launch.Men;
 
             if (primary_crew != -1) {
                 for (int j = 0; j < men; j++) {
-                    int pool_idx = pData.Crew[prog[i]][primary_crew][j] - 1;
+                    int pool_idx = pData.Crew[crewProg][primary_crew][j] - 1;
                     pData.Pool[pool_idx].Prime = 0;
                 }
             }
 
             if (backup_crew != -1) {
                 for (int j = 0; j < men; j++) {
-                    int pool_idx = pData.Crew[prog[i]][backup_crew][j] - 1;
+                    int pool_idx = pData.Crew[crewProg][backup_crew][j] - 1;
                     pData.Pool[pool_idx].Prime = 0;
                 }
             }
@@ -1274,8 +1274,8 @@ void AIFuture(char plr, char mis, char pad, char* prog)
 
             pc[i] = -1;
             for (int j = 0; j < 8; j++) {
-                if (pData.Crew[prog[i]][j][0] == 0) continue;
-                if (pData.Pool[pData.Crew[prog[i]][j][0] - 1].Prime != 0) continue;
+                if (pData.Crew[crewProg][j][0] == 0) continue;
+                if (pData.Pool[pData.Crew[crewProg][j][0] - 1].Prime != 0) continue;
                 
                 pc[i] = j;
                 break;
@@ -1342,8 +1342,8 @@ void AIFuture(char plr, char mis, char pad, char* prog)
             bc[i] = -1;
             for (int j = 0; j < 8; j++) {
                 if (j == pc[i]) continue;
-                if (pData.Crew[prog[i]][j][0] == 0) continue;
-                if (pData.Pool[pData.Crew[prog[i]][j][0] - 1].Prime != 0) continue;
+                if (pData.Crew[crewProg][j][0] == 0) continue;
+                if (pData.Pool[pData.Crew[crewProg][j][0] - 1].Prime != 0) continue;
                 
                 bc[i] = j;
                 break;
@@ -1352,11 +1352,11 @@ void AIFuture(char plr, char mis, char pad, char* prog)
             launch.BCrew = bc[i] + 1;
 
             for (int j = 0; j < men; j++) {
-                pData.Pool[pData.Crew[prog[i]][pc[i]][j] - 1].Prime = 4;
+                pData.Pool[pData.Crew[crewProg][pc[i]][j] - 1].Prime = 4;
             }
 
             for (int j = 0; j < men; j++) {
-                pData.Pool[pData.Crew[prog[i]][bc[i]][j] - 1].Prime = 2;
+                pData.Pool[pData.Crew[crewProg][bc[i]][j] - 1].Prime = 2;
             }
         } else {
             launch.Men = 0;

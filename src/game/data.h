@@ -125,6 +125,7 @@
 #define MAX_PORT_REGION             4
 
 #define NUM_PROGRAMS                5 /**< 1,2,3,4 seater + shuttle */
+#define MAX_PROGRAM_NUMBER          64 /**< sanity limit of a program number (Manned index + 1) */
 #define MAX_PCAT                    5
 
 /** \name Astronaut related
@@ -419,7 +420,7 @@ struct MissionType {
         ASSERT(Month >= 0 && Month < 12);
         ASSERT(Joint == 0 || Joint == 1);
         ASSERT(part == 0 || part == 1);
-        ASSERT(Prog >= 0 && Prog < NUM_PROGRAMS + 1);
+        ASSERT(Prog >= 0 && Prog <= MAX_PROGRAM_NUMBER);
         ASSERT(PCrew >= 0 && PCrew <= MAX_CREWS_IN_PROGRAM);
         ASSERT(BCrew >= 0 && BCrew <= MAX_CREWS_IN_PROGRAM);
         ASSERT(Crew >= 0 && Crew <= MAX_CREWS_IN_PROGRAM);
@@ -587,7 +588,7 @@ struct Astros {
         ar(CEREAL_NVP(Hero));
 
         // SECURITY: Data sanitization
-        ASSERT(Assign >= 0 && Assign <= NUM_PROGRAMS + 1);
+        ASSERT(Assign >= 0 && Assign <= MAX_PROGRAM_NUMBER);
         ASSERT(Crew >= 0 && Crew <= MAX_CREWS_IN_PROGRAM);
 
     }

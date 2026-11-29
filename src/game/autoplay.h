@@ -49,6 +49,17 @@ void AutoplayLogTurn();
 void AutoplayEquipExtras(int plr);
 
 /**
+ * Test hook: in autoplay of a scenario with a test_only capsule, the AI
+ * flies that capsule in place of a classic one of the same crew size on
+ * alternate turns (if it is suitable for the mission), so that the crews
+ * and missions of an additional crewed program are exercised.
+ *
+ * \param program  the program number (Manned index + 1) the AI chose, 0 for none.
+ * \return  the program number to use.
+ */
+int AutoplayTestProgram(int plr, int program, int missionCode, int duration);
+
+/**
  * "rocket=.. payload=.." description of the hardware of a mission, for the
  * log.
  */

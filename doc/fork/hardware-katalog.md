@@ -200,6 +200,43 @@ VAB-Auswahl und Fahrzeugwahl, `CapsuleEligibility`/`crew.cpp` (Programme 0–4),
 `aimast.cpp`, `aimis.cpp`), Prestige-Tabellen (`PrestigeTable[kategorie][einheit]`), Museum/Rekorde und alle
 Stellen mit `MISC_HW_*`, `ROCKET_HW_*` usw. als feste Positionen.
 
+### Stand Schritt 4e (umgesetzt)
+
+**Bemannte Programme beliebig lang:** Die Crew-Tabellen (`Crew`, `CrewCount`) sind nach Programmnummer
+(Position in `Manned` + 1) indiziert und reichen bis zum letzten bemannten Programm der Liste
+(`CrewRowCount`); Landefähren haben leere Zeilen. `CrewedPrograms(plr)` liefert die Listenpositionen der
+Kapseln/Minishuttles/Raumflugzeuge, `IsProgramNumber` prüft eine Programmnummer, `ProgramTemplate(plr, nr)`
+liefert das klassische Muster (1–5) gleicher Besatzungsstärke für Texte und Positionsbelegung.
+`ProgramByRole(plr, rolle)` ersetzt feste `MISC_HW_*`/`PROBE_HW_*`/`ROCKET_HW_BOOSTERS`-Zugriffe für
+Andockmodul, EVA-Anzüge, Fotoaufklärung, Sonden und Booster (fehlt das Programm, kommt ein „nicht
+begonnen“-Platzhalter).
+
+**Bildschirme:** `CapsuleEligibility` liefert einen `vector<bool>` über die ganze `Manned`-Liste. Fahrzeugwahl
+(`HardRequest`/`SecondHard`, jetzt eine gemeinsame Funktion in `crew.cpp`) und Astronauten-Standortwahl
+(`ast2.cpp`, Limbo) blättern mit `ProgramPager` fünf Programme je Seite; die Blätterknöpfe erscheinen nur,
+wenn mehr bemannte Programme als Knöpfe existieren (klassisch unverändert). Programmbildschirm (`ast4.cpp`):
+Sitzplätze, Texte und Bild kommen aus Besatzungsstärke bzw. Katalog (`images.aprog`). Einkauf und F&E
+blättern wie bisher über die echten Listen (`BuyUnit` ohne Positionsprüfungen), `FixPrograms` durchläuft
+alle Listen. Missionsabzeichen (`PatchMe`) und Missionschronik-Bilder verwenden `patch_base`/`mhist` des
+Katalogs. Rekorde (Raumschiff-Prestige, EVA-Position) arbeiten über die Listen.
+
+**KI/Autoplay:** `TransAstro`/`DumpAstro` und die Crew-Zuteilung der KI richten sich nach Besatzungsstärke
+und Muster. Im Autoplay von `test_extra` setzt `AutoplayTestProgram` abwechselnd die Testkapsel an die
+Stelle einer klassischen Kapsel gleicher Besatzungsstärke (`tools/autoplay.sh` verlangt jetzt Rakete, Sonde
+und Kapsel des Tests). Die Testkapseln (`US.TEST_CAPSULE`, `SV.TEST_CAPSULE`, `test_only`, Kopie von
+Mercury/Wostok ohne Technologietransfer und Erstflug-Prestige) stehen am Listenende von `test_extra`.
+
+**Spielstand:** Format unverändert (Version 3); die Plausibilitätsgrenze für Programmnummern ist
+`MAX_PROGRAM_NUMBER`, `ValidateHardwareState` prüft Zuordnungen und Missionen gegen die Listenlänge.
+
+**Weiterhin positionsabhängig:** Hafenbild (`port.cpp`, nur die fünf klassischen Programme),
+Hardware-Prestige und -Statistik (`hardef.cpp`) und Intel-Diagramm (`HarIntel`/`IInfo`: 7 Plätze je
+Kategorie, Zusatzprogramme werden übersprungen), Rekorde je Besatzungsgröße (Fälle 14–17), Hilfewarnungen
+in `rdplex.cpp`, Kickerpaarung (`MISC_HW_KICKER_*` in `vab.cpp`), Landefähren (`MANNED_HW_*_MODULE`), die
+Strategien der KI (`aimast.cpp`, `aimis.cpp`, `aipur.cpp`: kaufen und planen nur klassische Programme) sowie
+Zufallsereignisse in `news_suq.cpp`. Klassische Programme behalten ihre Positionen; angehängte Einträge
+stören sie nicht.
+
 ## 6. Tests
 
 - **Goldene Tests:** Für das Szenario „Klassisch“ liefern alle bisherigen Funktionen

@@ -944,7 +944,7 @@ void DrawMisHist(char plr, int turn)
             if (mission.Hard[PAD_A][Mission_Capsule] != -1 &&
                 mission.Man[PAD_A][Mission_Capsule] != -1) {
                 planet = 0;  // Don't draw a planet icon.
-                prog = mission.Hard[PAD_A][Mission_Capsule];
+                prog = CapsuleImageSlot(plr, mission.Hard[PAD_A][Mission_Capsule]);
                 SmHardMe(plr, 44 + 38 * mon, 50 + 40 * temp,
                          prog, planet, 64);
             }
@@ -973,7 +973,7 @@ void DrawMisHist(char plr, int turn)
                 planet = 0;  // Drew a patch, so don't draw a planet
             }
 
-            prog = mission.Hard[PAD_B][Mission_Capsule];
+            prog = CapsuleImageSlot(plr, mission.Hard[PAD_B][Mission_Capsule]);
             SmHardMe(plr, 44 + (38 + offset) * mon, 50 + 40 * temp,
                      prog, planet, 64);
         } else {
@@ -990,7 +990,7 @@ void DrawMisHist(char plr, int turn)
             // hardcoded '5'.  The probe's image is the one of the classic
             // probe of its role (orbital 0, interplanetary 1, lunar 2).
             prog = (mission.Hard[PAD_A][Mission_Capsule] != -1) ?
-                   mission.Hard[PAD_A][Mission_Capsule] :
+                   CapsuleImageSlot(plr, mission.Hard[PAD_A][Mission_Capsule]) :
                    ProbeImageSlot(plr, mission.Hard[PAD_A][Mission_Probe]) + 5;
 
             int8_t pmis = mission.MissionCode;

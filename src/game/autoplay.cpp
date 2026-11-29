@@ -180,6 +180,43 @@ void AutoplayEquipExtras(int plr)
     }
 }
 
+int AutoplayTestProgram(int plr, int program, int missionCode, int duration)
+{
+    if (!options.autoplay || program < 1 || Data == nullptr) {
+        return program;
+    }
+
+    const std::vector<Equipment>& list = Data->P[plr].Manned;
+
+    if (size_t(program) > list.size()) {
+        return program;
+    }
+
+    const HardwareEntry* classic = HardwareInfo(list[program - 1]);
+
+    if (classic == nullptr || classic->testOnly
+        || ((Data->TurnIndex() + plr) % 2) != 0) {
+        return program;
+    }
+
+    AutoplayEquipExtras(plr);
+    const std::vector<bool> suitable =
+        CapsuleEligibility(plr, missionCode, duration);
+
+    for (size_t i = 0; i < list.size(); i++) {
+        const HardwareEntry* e = HardwareInfo(list[i]);
+
+        if (e != nullptr && e->testOnly && IsProgramNumber(plr, int(i) + 1)
+            && list[i].Num >= 0 && i < suitable.size() && suitable[i]
+            && CrewSize(list[i]) == CrewSize(list[program - 1])) {
+            return int(i) + 1;
+        }
+    }
+
+    return program;
+}
+
+
 std::string AutoplayHardwareSummary(int plr, const MissionType& mission)
 {
     static const char* const slots[] = {"capsule", "kicker", "lm", "payload",
