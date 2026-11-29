@@ -1260,6 +1260,11 @@ void SaveIntel(char plr, char prg, char ind)
  */
 void ImpHard(char plr, char hd, char dx)
 {
+    // The scenario may not have this program (fixed classic positions).
+    if (dx < 0 || dx >= int(HardwareList(Data->P[plr], hd).size())) {
+        return;
+    }
+
     // based on the hardware improve safety factor
     Equipment& program = HardwareProgram(plr, hd, dx);
     IntelTableAt(Data->P[plr], hd, dx) =
