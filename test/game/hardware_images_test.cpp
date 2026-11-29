@@ -140,7 +140,8 @@ BOOST_AUTO_TEST_CASE(patch_template_and_hd_name)
 BOOST_AUTO_TEST_CASE(classic_entries_name_existing_files)
 {
     for (const HardwareEntry& e : GetHardwareCatalog().entries()) {
-        if (e.testOnly) {
+        // entries of the historical scenario: see the next test
+        if (e.testOnly || e.legacyCat < 0) {
             continue;
         }
 
@@ -173,6 +174,39 @@ BOOST_AUTO_TEST_CASE(classic_entries_name_existing_files)
             BOOST_CHECK_MESSAGE(!e.images.intel.empty(), e.id << " intel");
         }
     }
+}
+
+BOOST_AUTO_TEST_CASE(historical_entries_name_files_or_use_placeholders)
+{
+    // Entries of the historical US scenario either show the files of the
+    // classic program they copy, or name their own files under
+    // images/hw/<lowercase id>/ (placeholders until the files exist).
+    int own = 0;
+
+    for (const HardwareEntry& e : GetHardwareCatalog().entries()) {
+        if (e.testOnly || e.legacyCat >= 0) {
+            continue;
+        }
+
+        BOOST_CHECK_MESSAGE(!e.images.rd.empty() && !e.images.liftoff.empty(),
+                            e.id << " names rd and liftoff");
+
+        std::string lower = e.id;
+
+        for (char& ch : lower) {
+            ch = char(std::tolower((unsigned char) ch));
+        }
+
+        if (e.images.rd.compare(0, 10, "images/hw/") == 0) {
+            own++;
+            BOOST_CHECK_EQUAL(e.images.rd, "images/hw/" + lower + "/rd.png");
+            BOOST_CHECK_EQUAL(e.images.liftoff,
+                              "images/hw/" + lower + "/liftoff.png");
+            BOOST_CHECK_EQUAL(e.images.vab, "images/hw/" + lower + "/vab.png");
+        }
+    }
+
+    BOOST_CHECK_EQUAL(own, 10);
 }
 
 BOOST_AUTO_TEST_CASE(placeholders_exist_with_the_size_of_the_kind)

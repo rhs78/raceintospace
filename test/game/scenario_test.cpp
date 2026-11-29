@@ -159,8 +159,10 @@ BOOST_AUTO_TEST_CASE(classic_scenario_loads)
 BOOST_AUTO_TEST_CASE(scenario_listing_hides_test_scenario)
 {
     const std::vector<std::string> shown = ListScenarios(false);
-    BOOST_REQUIRE_EQUAL(shown.size(), 1u);
+    // the selectable scenarios: classic and the historical US scenario
+    BOOST_REQUIRE_EQUAL(shown.size(), 2u);
     BOOST_CHECK_EQUAL(shown[0], "CLASSIC");
+    BOOST_CHECK_EQUAL(shown[1], "HISTORICAL_US");
 
     const std::vector<std::string> all = ListScenarios(true);
     BOOST_CHECK(std::find(all.begin(), all.end(), "TEST_EXTRA") != all.end());

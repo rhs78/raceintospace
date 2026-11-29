@@ -333,11 +333,12 @@ BOOST_AUTO_TEST_SUITE(hardware_catalog_suite)
 BOOST_AUTO_TEST_CASE(catalog_loads_and_has_all_legacy_slots)
 {
     const HardwareCatalog& cat = GetHardwareCatalog();
-    // 21 original programs per side plus the test-only entries
+    // 21 original programs per side (the entries with a legacy slot); the
+    // test-only entries and the historical scenario entries come on top
     size_t classic = 0;
 
     for (const HardwareEntry& e : cat.entries()) {
-        classic += e.testOnly ? 0 : 1;
+        classic += e.legacyCat >= 0 ? 1 : 0;
     }
 
     BOOST_CHECK_EQUAL(classic, 42u);
@@ -374,8 +375,18 @@ BOOST_AUTO_TEST_CASE(catalog_lookup_by_id_and_role)
     BOOST_CHECK_EQUAL(r7->legacyIdx, ROCKET_HW_ONE_STAGE);
     BOOST_CHECK(cat.FindById("US.R7") == nullptr);
 
-    BOOST_CHECK_EQUAL(cat.FindByRole(HardwareRole::Launcher).size(), 8u);
-    BOOST_CHECK_EQUAL(cat.FindByRole(HardwareRole::Launcher, 0).size(), 4u);
+    // the original launchers (the historical US scenario adds more)
+    auto original = [&](HardwareRole role, int player) {
+        size_t n = 0;
+
+        for (const HardwareEntry* e : cat.FindByRole(role, player)) {
+            n += e->legacyCat >= 0 ? 1 : 0;
+        }
+
+        return n;
+    };
+    BOOST_CHECK_EQUAL(original(HardwareRole::Launcher, -1), 8u);
+    BOOST_CHECK_EQUAL(original(HardwareRole::Launcher, 0), 4u);
     BOOST_CHECK_EQUAL(cat.FindByRole(HardwareRole::Kicker, 1).size(), 3u);
     BOOST_CHECK_EQUAL(cat.FindByRole(HardwareRole::Lander).size(), 4u);
     BOOST_CHECK_EQUAL(cat.FindByRole(HardwareRole::DockingModule).size(), 2u);
@@ -945,7 +956,8 @@ BOOST_AUTO_TEST_CASE(anim_ids_match_sequence_keys)
     // Programs without any clip: the US Kicker-C and the photo recon
     // satellites (no clips exist in the classic game).
     const std::set<std::string> expectedUnused = {
-        "US.KICKER_C", "US.PHOTO_RECON", "SV.PHOTO_RECON"
+        "US.KICKER_C", "US.PHOTO_RECON", "SV.PHOTO_RECON",
+        "US.PHOTO_RECON_HIST"
     };
     BOOST_CHECK(unused == expectedUnused);
 }
@@ -956,6 +968,7 @@ BOOST_AUTO_TEST_CASE(abort_system_assignment_and_validation)
     const HardwareCatalog& cat = GetHardwareCatalog();
     const std::map<std::string, std::string> expected = {
         {"US.MERCURY", "escape_tower"}, {"US.GEMINI", "ejection_seats"},
+        {"US.MERCURY_HIST", "escape_tower"},
         {"US.APOLLO", "escape_tower"}, {"US.XMS2", "ejection_seats"},
         {"US.JUPITER", "escape_tower"}, {"US.EAGLE", "ascent_stage"},
         {"US.CRICKET", "ascent_stage"}, {"SV.VOSTOK", "ejection_seats"},

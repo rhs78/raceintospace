@@ -155,6 +155,7 @@ if(BUILD_TESTING)
     ${test_dir}/game/crisis_test.cpp
     ${test_dir}/game/timeline_test.cpp
     ${test_dir}/game/scenario_test.cpp
+    ${test_dir}/game/historical_test.cpp
     ${test_dir}/game/news_events_test.cpp
     ${test_dir}/game/autoplay_test.cpp
     ${test_dir}/game/extra_hardware_test.cpp
