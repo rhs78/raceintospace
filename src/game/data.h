@@ -1534,7 +1534,7 @@ struct AssetData {
 // Errors in these lines mean that the struct is the wrong shape
 #include <boost/static_assert.hpp>
 BOOST_STATIC_ASSERT(sizeof(PrestType) == 16);
-BOOST_STATIC_ASSERT(sizeof(MissionType) == 45);
+BOOST_STATIC_ASSERT(sizeof(MissionType) == 48);
 BOOST_STATIC_ASSERT(sizeof(Astros) == 65);
 BOOST_STATIC_ASSERT(sizeof(PastInfo) == 88);
 BOOST_STATIC_ASSERT(sizeof(MisEval) == 40);

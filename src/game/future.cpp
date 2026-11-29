@@ -20,6 +20,7 @@
  */
 
 #include "future.h"
+#include "mission_template.h"
 #include "timeline.h"
 
 #include <cassert>
@@ -880,6 +881,99 @@ int DownSearchRout(int num, char plr, const MissionNavigator& navigator)
  *
  * \param plr  The player (0 for USA, 1 for USSR) planning the mission.
  */
+/** Selected mission template of the planning screen (0 = none). */
+static int gTemplateSel = 0;
+
+/** Popup with the text of a mission template. */
+static void DrawTemplatePopup(const MissionTemplate& t)
+{
+    display::LegacySurface local(165, 124);
+    local.copyFrom(display::graphics.legacyScreen(), 85, 52, 249, 175);
+
+    ShBox(85, 92, 249, 175);
+    InBox(92, 98, 243, 144);
+    display::graphics.setForegroundColor(11);
+    draw_string(99, 105, t.name.c_str());
+    display::graphics.setForegroundColor(1);
+    int ypos = 116;
+
+    for (const std::string& line : WrapTemplateText(t.description, 28)) {
+        if (ypos > 140) {
+            break;
+        }
+
+        draw_string(99, ypos, line.c_str());
+        ypos += 8;
+    }
+
+    IOBox(91, 151, 243, 172);
+    display::graphics.setForegroundColor(5);
+    draw_heading(123, 155, "CONTINUE", 0, -2);
+
+    bool close = false;
+
+    while (!close) {
+        key = 0;
+        GetMouse();
+
+        if ((x >= 93 && y >= 153 && x <= 241 && y <= 170 && mousebuttons > 0)
+            || key == K_ENTER || key == K_ESCAPE) {
+            InBox(93, 153, 241, 170);
+            WaitForMouseUp();
+
+            if (key > 0) {
+                delay(300);
+                key = 0;
+            }
+
+            close = true;
+            OutBox(93, 153, 241, 170);
+            delay(50);
+        }
+    }
+
+    display::graphics.screen()->draw(local, 85, 52);
+}
+
+
+/** Cycle to the next template of the mission type (or none); true if changed. */
+static bool CycleTemplate(char plr, int misType, MissionNavigator& nav)
+{
+    (void) plr;
+    const std::vector<int> offers = TemplatesFor(*Data, misType);
+
+    if (offers.empty()) {
+        return false;
+    }
+
+    size_t pos = 0;  // 0 = none, i + 1 = offers[i]
+
+    for (size_t i = 0; i < offers.size(); i++) {
+        if (offers[i] == gTemplateSel) {
+            pos = i + 1;
+        }
+    }
+
+    pos = (pos + 1) % (offers.size() + 1);
+    gTemplateSel = (pos == 0) ? 0 : offers[pos - 1];
+
+    // A template presets the duration of duration missions.
+    const MissionTemplate* t = TemplateOf(gTemplateSel);
+
+    if (t != nullptr && !nav.duration.lock) {
+        const int v = TemplateDurationValue(*t);
+
+        if (v > 0 && missionData[misType].Dur) {
+            nav.duration.value = v;
+            Toggle(FM_Duration, 1);
+            DrawPie(v);
+        }
+    }
+
+    return true;
+}
+
+
 void Future(char plr)
 {
     // TODO: the whole Future()-function is 500 >lines and unreadable
@@ -912,6 +1006,7 @@ void Future(char plr)
         char misType = 0;
         ClrFut(plr, pad);
         
+        gTemplateSel = 0;
         JointFlag = JointMissionOK(plr, pad);  // initialize Joint flag
         static MissionNavigator nav;
         NavReset(nav);
@@ -999,6 +1094,10 @@ void Future(char plr)
 
                 if (Ok == 1) {
                     Data->P[plr].Future[pad].Duration = duration;
+                    Data->P[plr].Future[pad].Template =
+                        (TemplateOf(gTemplateSel) != nullptr
+                         && TemplateOf(gTemplateSel)->baseMission == misType)
+                        ? gTemplateSel : 0;
                     break;  // return to launchpad loop
                 } else {
                     ClrFut(plr, pad);
@@ -1218,6 +1317,25 @@ void Future(char plr)
 
                 WaitForMouseUp();
                 TogBox(166, 49, 0);
+
+            } else if (key == 'T' || (x >= 125 && y >= 25 && x <= 200
+                                      && y <= 31 && mousebuttons > 0)) {
+                // Mission template (named presets of the scenario)
+                WaitForMouseUp();
+
+                if (CycleTemplate(plr, misType, nav)) {
+                    DrawMission(plr, 8, 37, misType, nav);
+                }
+
+            } else if (gTemplateSel != 0 && TemplateOf(gTemplateSel) != nullptr
+                       && ((x >= 5 && y >= 32 && x <= 200 && y <= 46
+                            && mousebuttons > 0) || key == '?')) {
+                // Text of the selected template
+                InBox(5, 24, 201, 47);
+                WaitForMouseUp();
+                delay(100);
+                OutBox(5, 24, 201, 47);
+                DrawTemplatePopup(*TemplateOf(gTemplateSel));
 
             } else if ((x >= 5 && y >= 24 && x <= 200 && y <= 46 && mousebuttons > 0) || (key == '?')) {
                 // Show description of mission
@@ -1447,6 +1565,26 @@ void DrawMission(char plr, int X, int Y, int val, MissionNavigator& nav)
     }
 
     DrawMissionName(val, X, Y, 24);
+
+    // Mission templates: hint, and the template name instead of the type.
+    if (const MissionTemplate* t = TemplateOf(gTemplateSel)) {
+        if (t->baseMission != val) {
+            gTemplateSel = 0;
+        } else {
+            fill_rectangle(6, 31, 199, 46, 3);
+            display::graphics.setForegroundColor(1);
+            draw_string(X, Y, t->name.c_str());
+            display::graphics.setForegroundColor(11);
+            draw_string(X, Y + 7, TemplateDateText(*t).c_str());
+            display::graphics.setForegroundColor(5);
+        }
+    }
+
+    if (val != 0 && !TemplatesFor(*Data, val).empty()) {
+        display::graphics.setForegroundColor(11);
+        draw_string(130, 30, "T: TEMPLATE");
+        display::graphics.setForegroundColor(5);
+    }
 
     if (mission.Dur && mission.Days < nav.duration.value) {
         mission.Days = nav.duration.value;

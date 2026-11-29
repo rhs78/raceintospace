@@ -21,6 +21,7 @@
 // This file handles Prestige.
 
 #include "prest.h"
+#include "mission_template.h"
 
 #include <algorithm>
 #include <cassert>
@@ -1149,6 +1150,15 @@ int Update_Prestige_Data(char plr, char mis, int code)
                                     : AllotPrest(plr, mis);     // Manned Prestige
 
     total -= pNeg[plr][mis] * 3;
+
+    // Mission template: small bonus for a faultless flight near the
+    // historical date (doc/fork/spez-b2-b3.md, decision 1).
+    if (MaxFail() == 1) {
+        total += TemplateBonusPoints(Data->P[plr].Mission[mis].Template,
+                                     Data->Year,
+                                     Data->P[plr].Mission[mis].Month);
+    }
+
     LOG_DEBUG("total change in prestige written to history: %i", total);
     Data->P[plr].History[Data->P[plr].PastMissionCount].Prestige = total;
 

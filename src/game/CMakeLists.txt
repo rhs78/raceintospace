@@ -161,6 +161,7 @@ if(BUILD_TESTING)
     ${test_dir}/game/autoplay_test.cpp
     ${test_dir}/game/extra_hardware_test.cpp
     ${test_dir}/game/extra_crew_test.cpp
+    ${test_dir}/game/mission_template_test.cpp
     )
 
   add_executable(game_test ${test_dir}/test_main.cpp ${test_sources} ${game_sources})
