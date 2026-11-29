@@ -30,6 +30,11 @@ const std::vector<Equipment>& HardwareList(const BuzzData& player,
                                            int equipmentIndex);
 int ProgramCount(const BuzzData& player);
 int ProgramCount(int player);
+std::vector<int> CrewedPrograms(const BuzzData& player);
+std::vector<int> CrewedPrograms(int player);
+int CrewRowCount(const BuzzData& player);
+bool IsProgramNumber(int player, int program);
+int ProgramTemplate(int player, int program);
 void SizeHardwareTables(BuzzData& player);
 void ValidateHardwareState(const Players& data);
 const HardwareEntry* HardwareEntryAt(int player, int equipmentIndex, int unit);
@@ -42,6 +47,7 @@ int HardwareListIndex(int player, const HardwareEntry& entry);
 // Mission hardware (stage 4d): list positions, no encodings.
 std::vector<int> HardwareIndicesByRole(int player, HardwareRole role);
 int HardwareIndexByRole(int player, HardwareRole role);
+Equipment& ProgramByRole(int player, HardwareRole role);
 int DockingModuleIndex(int player);
 int BoosterIndex(int player);
 int EvaSuitsIndex(int player);
@@ -53,7 +59,7 @@ int ProbeImageSlot(int player, int probeIndex);
 int ProgramToMannedIndex(int program);
 int MannedIndexToProgram(int mannedIndex);
 
-std::array<bool, MANNED_PROGRAM_COUNT>
+std::vector<bool>
 CapsuleEligibility(int plr, int missionCode, int futureDuration);
 
 /** Which technology transfer variant of the catalog to apply. */

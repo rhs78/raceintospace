@@ -39,6 +39,7 @@
 #include "options.h"  //No Capsule Training, Nikakd, 10/8/10 - Also No requirement to assign Backup crews -Leon
 #include "pace.h"
 #include "place.h"
+#include "program_pager.h"
 #include "start.h"
 #include "state_utils.h"
 
@@ -48,7 +49,6 @@ void FutSt(char plr, int pr, int p, int b);
 void FutSt2(int num, int type);
 void FutAstList(char plr, int missionCode, char men,
                 int M1, int M2, int M3, int M4);
-void DrawHard(char mode, char pad, char mis, char plr);
 int HardRequest(char plr, char mode, char mis, char pad);
 int SecondHard(char plr, char mode, char mis, char pad);
 
@@ -653,8 +653,32 @@ void FutAstList(char plr, int missionCode, char men,
 }
 
 
-/* Draw the interface for selecting the manned vehicle for a planned
- * launch.
+namespace
+{
+
+/** Frame and name position of a program button of the vehicle selection. */
+struct SlotBox {
+    int x1, y1, x2, y2;  // button frame
+    int textX, textY;    // name
+};
+
+const SlotBox kSlots[5] = {
+    {81, 100, 158, 114, 119, 109},
+    {161, 100, 238, 114, 198, 109},
+    {81, 117, 158, 131, 119, 126},
+    {161, 117, 238, 131, 198, 126},
+    {121, 134, 198, 148, 159, 143},
+};
+
+/** The page buttons beside the fifth program button, if paging is needed. */
+const SlotBox kPageLeft = {81, 134, 118, 148, 0, 0};
+const SlotBox kPageRight = {201, 134, 238, 148, 0, 0};
+
+
+/**
+ * Draw the vehicle selection dialog: mission, pad, the five program
+ * buttons of the current page and, if the list of programs is longer than
+ * the buttons, the page buttons.
  *
  * TODO: Parameter order differs from normal practice.
  *
@@ -663,7 +687,8 @@ void FutAstList(char plr, int missionCode, char men,
  * \param mis  The mission code, per the MissionValues enum.
  * \param plr  Player index, 0 for the USA, 1 for the USSR.
  */
-void DrawHard(char mode, char pad, char mis, char plr)
+void DrawHard(char mode, char pad, char mis, char plr,
+              const ProgramPager& pager, const std::array<bool, 5>& enabled)
 {
     auto& pData = Data->P[plr];
     ShBox(75, 43, 244, 173);
@@ -693,24 +718,160 @@ void DrawHard(char mode, char pad, char mis, char plr)
     draw_string(85, 85, "PAD: ");  // Used to be followed by: "draw_number(0,0,pad+1);"--now shows PAD: A/B/C instead of 1/2/3 -Leon
     draw_character('A'+pad);
 
-    char str[21];  // Make sure the capsule/shuttle name is centered
-    snprintf(str, sizeof(str), "%s",
-             pData.Manned[MANNED_HW_ONE_MAN_CAPSULE].Name);
-    draw_string(119, 109, str, ALIGN_CENTER);
-    snprintf(str, sizeof(str), "%s",
-             pData.Manned[MANNED_HW_TWO_MAN_CAPSULE].Name);
-    draw_string(198, 109, str, ALIGN_CENTER);
-    snprintf(str, sizeof(str), "%s",
-             pData.Manned[MANNED_HW_THREE_MAN_CAPSULE].Name);
-    draw_string(119, 126, str, ALIGN_CENTER);
-    snprintf(str, sizeof(str), "%s",
-             pData.Manned[MANNED_HW_MINISHUTTLE].Name);
-    draw_string(198, 126, str, ALIGN_CENTER);
-    snprintf(str, sizeof(str), "%s",
-             pData.Manned[MANNED_HW_FOUR_MAN_CAPSULE].Name);
-    draw_string(159, 143, str, ALIGN_CENTER);
+    for (int slot = 0; slot < 5; slot++) {
+        const SlotBox& b = kSlots[slot];
+        const int unit = pager.At(slot);
+
+        if (unit >= 0) {
+            char str[21];  // Make sure the capsule/shuttle name is centered
+            snprintf(str, sizeof(str), "%s", pData.Manned[unit].Name);
+            draw_string(b.textX, b.textY, str, ALIGN_CENTER);
+        }
+
+        if (!enabled[slot]) {
+            InBox(b.x1, b.y1, b.x2, b.y2);
+        } else {
+            IOBox(b.x1, b.y1, b.x2, b.y2);
+        }
+    }
+
+    if (pager.Needed()) {
+        IOBox(kPageLeft.x1, kPageLeft.y1, kPageLeft.x2, kPageLeft.y2);
+        IOBox(kPageRight.x1, kPageRight.y1, kPageRight.x2, kPageRight.y2);
+        draw_left_arrow(kPageLeft.x1 + 3, kPageLeft.y1 + 4);
+        draw_right_arrow(kPageRight.x1 + 3, kPageRight.y1 + 4);
+    }
+
     draw_string(142, 162, "CANCEL");
 }
+
+
+/** Whether the mouse is pressed inside a button (2 pixels inside the frame). */
+bool Pressed(const SlotBox& b)
+{
+    return mousebuttons != 0
+           && x >= b.x1 + 2 && y >= b.y1 + 2 && x <= b.x2 - 2 && y <= b.y2 - 2;
+}
+
+
+/**
+ * The interface to select one of the purchased crewed programs for a
+ * mission.  The programs are the real capsule/minishuttle list of the
+ * player, five per page.
+ *
+ * \param manned  true for a manned mission (checks that a program exists,
+ *                sets Men), false for the unmanned use of a capsule.
+ * \return  the program number (Manned index + 1) or 0 if cancelled.
+ */
+int SelectCapsule(char plr, char mode, char mis, char pad, bool manned)
+{
+    std::string oldKeyHelpText = keyHelpText;
+    keyHelpText = "k201";
+
+    ProgramPager pager(CrewedPrograms(plr), 5);
+    auto& capsules = Data->P[plr].Manned;
+
+    if (manned) {
+        const int owned = std::count_if(capsules.begin(), capsules.end(),
+        [](const Equipment& program) {
+            return program.Num >= 0 && CrewSize(program) > 0;
+        });
+
+        if (owned == 0) {
+            Help("i126");
+            keyHelpText = oldKeyHelpText;
+            return 0;
+        }
+
+        if (mode == 1) {
+            pad++;    // if second part of Joint mission
+        }
+    }
+
+    // Programs that are purchased and suitable for the mission.
+    const std::vector<bool> suitable =
+        CapsuleEligibility(plr, mis, Data->P[plr].Future[pad].Duration);
+
+    auto selectable = [&](int unit) {
+        return unit >= 0 && unit < int(capsules.size())
+               && capsules[unit].Num >= 0
+               && unit < int(suitable.size()) && suitable[unit];
+    };
+
+    auto enabledSlots = [&]() {
+        std::array<bool, 5> enabled;
+
+        for (int slot = 0; slot < 5; slot++) {
+            enabled[slot] = selectable(pager.At(slot));
+        }
+
+        return enabled;
+    };
+
+    DrawHard(mode, pad, mis, plr, pager, enabledSlots());
+
+    int chosen = -1;
+    WaitForMouseUp();
+
+    while (chosen < 0) {
+        key = 0;
+        GetMouse();
+
+        if (mousebuttons == 0 && key == 0) {
+            continue;
+        }
+
+        for (int slot = 0; slot < 5 && chosen < 0; slot++) {
+            const SlotBox& b = kSlots[slot];
+            const int unit = pager.At(slot);
+
+            if (selectable(unit) && (Pressed(b) || key == '1' + slot)) {
+                InBox(b.x1 + 2, b.y1 + 2, b.x2 - 2, b.y2 - 2);
+                chosen = unit;
+                WaitForMouseUp();
+            }
+        }
+
+        if (chosen >= 0) {
+            break;
+        }
+
+        if (pager.Needed() && (Pressed(kPageLeft) || key == LT_ARROW)) {
+            WaitForMouseUp();
+            pager.Turn(-1);
+            DrawHard(mode, pad, mis, plr, pager, enabledSlots());
+        } else if (pager.Needed()
+                   && (Pressed(kPageRight) || key == RT_ARROW)) {
+            WaitForMouseUp();
+            pager.Turn(+1);
+            DrawHard(mode, pad, mis, plr, pager, enabledSlots());
+        } else if ((x >= 83 && y >= 156 && x <= 236 && y <= 165
+                    && mousebuttons != 0) || key == K_ENTER
+                   || key == K_ESCAPE) {
+            InBox(83, 156, 236, 165);
+            WaitForMouseUp();
+
+            if (key > 0) {
+                delay(150);
+            }
+
+            keyHelpText = oldKeyHelpText;
+            return 0;  // Abort - Redo Mission
+        }
+    }
+
+    const int program = chosen + 1;
+    Data->P[plr].Future[pad].Prog = program;
+
+    if (manned) {
+        Data->P[plr].Future[pad].Men = CrewSize(capsules[chosen]);
+    }
+
+    keyHelpText = oldKeyHelpText;
+    return program;
+}
+
+} // namespace
 
 
 /* Select the capsule/minishuttle for use on a future unmanned mission.
@@ -721,262 +882,34 @@ void DrawHard(char mode, char pad, char mis, char plr)
  * This sets the Prog value for the player's Future mission at the
  * appropriate pad.
  *
- * TODO: Look into changing return values to use the EquipMannedIndex
- * enum?
- *
  * \param plr  0 for the USA, 1 for the USSR.
  * \param mode 0 if the primary launch vehicle, 1 if the secondary.
  * \param mis  The mission code per the MissionValues enum.
  * \param pad  The pad the manned craft will launch from (0, 1, or 2).
- * \return  0 if no craft selected, 1+ for the craft index.
+ * \return  0 if no craft selected, else the program number (Manned
+ *          index + 1).
  */
 int HardRequest(char plr, char mode, char mis, char pad)
 {
-    int pr[5], t = 0;
-
-    std::string oldKeyHelpText = keyHelpText;
-    keyHelpText = "k201";
-
-    // Programs that are purchased and suitable for the mission.
-    const std::array<bool, MANNED_PROGRAM_COUNT> suitable =
-        CapsuleEligibility(plr, mis, Data->P[plr].Future[pad].Duration);
-
-    for (int i = 0; i < 5; i++) {
-        if (Data->P[plr].Manned[i].Num >= 0) { // Is program purchased?
-            pr[i] = suitable[i] ? 1 : 0;
-            t++;
-        } else {
-            pr[i] = 0;
-        }
-    }
-
-//  if (t==0) {Help("i126"); return 0;};
-
-    DrawHard(mode, pad, mis, plr);
-
-    // TODO: Move to DrawHard
-    if (pr[0] == 0) {
-        InBox(81, 100, 158, 114);
-    } else {
-        IOBox(81, 100, 158, 114);
-    }
-
-    if (pr[1] == 0) {
-        InBox(161, 100, 238, 114);
-    } else {
-        IOBox(161, 100, 238, 114);
-    }
-
-    if (pr[2] == 0) {
-        InBox(81, 117, 158, 131);
-    } else {
-        IOBox(81, 117, 158, 131);
-    }
-
-    if (pr[3] == 0) {
-        InBox(161, 117, 238, 131);
-    } else {
-        IOBox(161, 117, 238, 131);
-    }
-
-    if (pr[4] == 0) {
-        InBox(121, 134, 198, 148);
-    } else {
-        IOBox(121, 134, 198, 148);
-    }
-
-    int i = 0;
-    WaitForMouseUp();
-
-    while (i == 0) {
-        key = 0;
-        GetMouse();
-        if (mousebuttons == 0 && key == 0) continue;
-        
-        if (((x >= 83 && y >= 102 && x <= 156 && y <= 112) || key == '1') && pr[0]) {
-            InBox(83, 102, 156, 112);
-            i = 1;
-            WaitForMouseUp();
-        } // Mercury/Vostok
-        else if (((x >= 163 && y >= 102 && x <= 236 && y <= 112) || key == '2') && pr[1]) {
-            InBox(163, 102, 236, 112);
-            i = 2;
-            WaitForMouseUp();
-        } // Gemini/Voskhod
-        else if (((x >= 83 && y >= 119 && x <= 156 && y <= 129) || key == '3') && pr[2]) {
-            InBox(83, 119, 156, 129);
-            i = 3;
-            WaitForMouseUp();
-        } // Apollo/Soyuz
-        else if (((x >= 163 && y >= 119 && x <= 236 && y <= 129) || key == '4') && pr[3]) {
-            InBox(163, 119, 236, 129);
-            i = 4;
-            WaitForMouseUp();
-        } // XMS-2 / Lapot
-        else if (((x >= 123 && y >= 136 && x <= 196 && y <= 146) || key == '5') && pr[4]) {
-            InBox(123, 136, 196, 146);
-            i = 5;
-            WaitForMouseUp();
-        } // Jupiter/Kvartet
-        else if ((x >= 83 && y >= 156 && x <= 236 && y <= 165 && mousebuttons != 0) || key == K_ENTER || key == K_ESCAPE) {
-            InBox(83, 156, 236, 165);
-            WaitForMouseUp();
-
-            if (key > 0) {
-                delay(150);
-            }
-
-            keyHelpText = oldKeyHelpText;
-            return 0;  // Abort - Redo Mission
-        }
-    } /* End while */
-
-    Data->P[plr].Future[pad].Prog = i;
-
-    keyHelpText = oldKeyHelpText;
-
-    return i;
+    return SelectCapsule(plr, mode, mis, pad, false);
 }
 
 
 /* Select the capsule/minishuttle for use on a future manned mission.
  *
- * This creates an interface for selecting one of the manned capsule/
- * minishuttle programs, and returns the chosen program.
- *
  * This sets the Prog & Men values for the player's Future mission at
  * the appropriate pad.
- *
- * TODO: Look into changing return values to use the EquipMannedIndex
- * enum?
  *
  * \param plr  0 for the USA, 1 for the USSR.
  * \param mode 0 if the primary launch vehicle, 1 if the secondary.
  * \param mis  The mission code per the MissionValues enum.
  * \param pad  The pad the manned craft will launch from (0, 1, or 2).
- * \return  0 if no craft selected, 1+ for the craft index.
+ * \return  0 if no craft selected, else the program number (Manned
+ *          index + 1).
  */
 int SecondHard(char plr, char mode, char mis, char pad)
 {
-    int prg = 0, prog[5], t = 0;
-
-    std::string oldKeyHelpText = keyHelpText;
-    keyHelpText = "k201";
-
-    auto& capsules = Data->P[plr].Manned;
-    int men = std::count_if(capsules.begin(), capsules.begin() + std::min<size_t>(5, capsules.size()), [](auto& program){return program.Num >= 0;});
-
-    if (men == 0) {
-        Help("i126");
-        keyHelpText = oldKeyHelpText;
-        return 0;
-    }
-
-    if (mode == 1) {
-        pad++;    // if second part of Joint mission
-    }
-
-    // Programs that are purchased and suitable for the mission.
-    const std::array<bool, MANNED_PROGRAM_COUNT> suitable =
-        CapsuleEligibility(plr, mis, Data->P[plr].Future[pad].Duration);
-
-    for (int i = 0; i < 5; i++) {
-        if (Data->P[plr].Manned[i].Num >= 0) {
-            prog[i] = suitable[i] ? 1 : 0;
-            t++;
-        } else {
-            prog[i] = 0;
-        }
-    }
-
-    DrawHard(mode, pad, mis, plr);
-
-    // TODO: Move to DrawHard
-    if (prog[0] == 0) {
-        InBox(81, 100, 158, 114);
-    } else {
-        IOBox(81, 100, 158, 114);
-    }
-
-    if (prog[1] == 0) {
-        InBox(161, 100, 238, 114);
-    } else {
-        IOBox(161, 100, 238, 114);
-    }
-
-    if (prog[2] == 0) {
-        InBox(81, 117, 158, 131);
-    } else {
-        IOBox(81, 117, 158, 131);
-    }
-
-    if (prog[3] == 0) {
-        InBox(161, 117, 238, 131);
-    } else {
-        IOBox(161, 117, 238, 131);
-    }
-
-    if (prog[4] == 0) {
-        InBox(121, 134, 198, 148);
-    } else {
-        IOBox(121, 134, 198, 148);
-    }
-
-    int i = 0;
-    WaitForMouseUp();
-
-    while (i == 0) {
-        key = 0;
-        GetMouse();
-        if (mousebuttons == 0 && key == 0) continue;
-        
-        if (((x >= 83 && y >= 102 && x <= 156 && y <= 112 && mousebuttons != 0) || key == '1') && prog[0] != 0 && prg != 1) {
-            men = CrewSize(Data->P[plr].Manned[MANNED_HW_ONE_MAN_CAPSULE]);
-            InBox(83, 102, 156, 112);
-            i = 1;
-            WaitForMouseUp();
-        } // One-Man Program
-        else if (((x >= 163 && y >= 102 && x <= 236 && y <= 112 && mousebuttons != 0) || key == '2') && prog[1] != 0 && prg != 3) {
-            men = CrewSize(Data->P[plr].Manned[MANNED_HW_TWO_MAN_CAPSULE]);
-            InBox(163, 102, 236, 112);
-            i = 2;
-            WaitForMouseUp();
-        } // Two-Man Program
-        else if (((x >= 83 && y >= 119 && x <= 156 && y <= 129 && mousebuttons != 0) || key == '3') && prog[2] != 0 && prg != 2) {
-            men = CrewSize(Data->P[plr].Manned[MANNED_HW_THREE_MAN_CAPSULE]);
-            InBox(83, 119, 156, 129);
-            i = 3;
-            WaitForMouseUp();
-        } // Three-Man Program
-        else if (((x >= 163 && y >= 119 && x <= 236 && y <= 129 && mousebuttons != 0) || key == '4') && prog[3] != 0 && prg != 4) {
-            men = CrewSize(Data->P[plr].Manned[MANNED_HW_MINISHUTTLE]);
-            InBox(163, 119, 236, 129);
-            i = 4;
-            WaitForMouseUp();
-        } // Minishuttle Man Program
-        else if (((x >= 123 && y >= 136 && x <= 196 && y <= 146 && mousebuttons != 0) || key == '5') && prog[4] != 0 && prg != 5) {
-            men = CrewSize(Data->P[plr].Manned[MANNED_HW_FOUR_MAN_CAPSULE]);
-            InBox(123, 136, 196, 146);
-            i = 5;
-            WaitForMouseUp();
-        } // Four-Man Program
-        else if ((x >= 83 && y >= 156 && x <= 236 && y <= 165 && mousebuttons != 0) || key == K_ENTER || key == K_ESCAPE) {
-            InBox(83, 156, 236, 165);
-            WaitForMouseUp();
-
-            if (key > 0) {
-                delay(150);
-            }
-
-            keyHelpText = oldKeyHelpText;
-            return 0;  // Abort - Redo Mission
-        }
-    }
-
-    Data->P[plr].Future[pad].Prog = i;
-    Data->P[plr].Future[pad].Men = men;
-    keyHelpText = oldKeyHelpText;
-    return i;
+    return SelectCapsule(plr, mode, mis, pad, true);
 }
 
 

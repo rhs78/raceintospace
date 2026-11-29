@@ -45,6 +45,7 @@
 #include "place.h"
 #include "prest.h"
 #include "sdlhelper.h"
+#include "hardware.h"
 
 
 LOG_DEFAULT_CATEGORY(future)
@@ -1500,12 +1501,12 @@ bool FutureMissionOk(char plr, const MissionNavigator& nav, int mis)
     }
 
     if (options.classic) {
-        if (mission.EVA && Data->P[plr].Misc[MISC_HW_EVA_SUITS].Num < 0) {
+        if (mission.EVA && ProgramByRole(plr, HardwareRole::Eva).Num < 0) {
             Help("i118");
             return false;
         }
 
-        if (mission.Doc && Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Num < 0) {
+        if (mission.Doc && ProgramByRole(plr, HardwareRole::DockingModule).Num < 0) {
             Help("i119");
             return false;
         }

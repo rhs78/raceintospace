@@ -59,7 +59,7 @@ enum ProgramStatus
 void AstLevel(char plr, char prog, char crew, char ast);
 void DrawProgs(char plr, char prog);
 ProgramStatus CheckProgram(char plr, char prog);
-void DrawPosition(char prog, int pos);
+void DrawPosition(char plr, char prog, int pos);
 void ClearIt(void);
 void NewAstList(char plr, char prog, int8_t* spacecrew);
 void AstStats(int plr, int prog, int man, int num);
@@ -203,7 +203,17 @@ void DrawProgs(char plr, char prog)
 
     {
         char filename[128];
-        snprintf(filename, sizeof(filename), "images/aprog/aprog.%d.%d.png", plr, prog);
+        const HardwareEntry* entry =
+            CatalogEntryForEquipment(Data->P[plr].Manned[prog - 1]);
+
+        if (entry != nullptr && !entry->images.aprog.empty()) {
+            snprintf(filename, sizeof(filename), "%s",
+                     entry->images.aprog.c_str());
+        } else {
+            snprintf(filename, sizeof(filename),
+                     "images/aprog/aprog.%d.%d.png", plr, prog);
+        }
+
         boost::shared_ptr<display::PalettizedSurface> image(Filesystem::readImage(filename));
 
         image->exportPalette();
@@ -219,15 +229,18 @@ void DrawProgs(char plr, char prog)
 
     ShBox(4, 86, 12, 92);
 
-    if (prog >= 2) {
+    // One box per crew member
+    const int seats = CrewSize(Data->P[plr].Manned[prog - 1]);
+
+    if (seats >= 2) {
         ShBox(4, 95, 12, 101);
     }
 
-    if (prog >= 3) {
+    if (seats >= 3) {
         ShBox(4, 104, 12, 110);
     }
 
-    if (prog == 5) {
+    if (seats >= 4) {
         ShBox(4, 113, 12, 119);
     }
 
@@ -254,19 +267,23 @@ void DrawProgs(char plr, char prog)
 
     display::graphics.setForegroundColor(9);
 
-    if (prog == 1) {
+    // Texts of the classic program with the same pattern (see
+    // ProgramTemplate()).
+    const int pattern = ProgramTemplate(plr, prog);
+
+    if (pattern == 1) {
         draw_string(152, 42, "ONE");
     }
 
-    if (prog == 2) {
+    if (pattern == 2) {
         draw_string(152, 42, "TWO");
     }
 
-    if (prog == 3 || prog == 4) {
+    if (pattern == 3 || pattern == 4) {
         draw_string(152, 42, "THREE");
     }
 
-    if (prog == 5) {
+    if (pattern == 5) {
         draw_string(152, 42, "FOUR");
     }
 
@@ -286,19 +303,19 @@ void DrawProgs(char plr, char prog)
     draw_number(0, 0, Data->P[plr].Manned[prog - 1].Duration);
     draw_string(0, 0, " DAYS (");
 
-    if (prog == 1) {
+    if (pattern == 1) {
         draw_string(0, 0, "B)");
     }
 
-    if (prog == 2) {
+    if (pattern == 2) {
         draw_string(0, 0, "E)");
     }
 
-    if (prog == 3 || prog == 5) {
+    if (pattern == 3 || pattern == 5) {
         draw_string(0, 0, "F)");
     }
 
-    if (prog == 4) {
+    if (pattern == 4) {
         draw_string(0, 0, "D)");
     }
 
@@ -339,7 +356,7 @@ ProgramStatus CheckProgram(char plr, char prog)
         }
     }
     // if there is enough to create at least 1 full crew, proceed
-    if (assigned_spacemen >= ProgramCrewCapacity(prog)) {
+    if (assigned_spacemen >= CrewSize(Data->P[plr].Manned[prog - 1])) {
         return PROGRAM_HAS_ENOUGH_SPACEMEN;
     }
     
@@ -354,31 +371,26 @@ ProgramStatus CheckProgram(char plr, char prog)
 
 void FixPrograms(char plr)
 {
-    for (int i = 0; i < 7; i++) {
-        if (Data->P[plr].Manned[i].DCost > 0 &&
-            Data->P[plr].Manned[i].DCost <= Data->P[plr].Cash) {
-            DamProb(plr, 2, i);
-        }
-    }
+    // Offer the repair of every damaged program of the lists.  Of the Misc
+    // list, the docking module and the photo reconnaissance are not
+    // repaired this way.
+    const int order[] = {MANNED_HARDWARE, ROCKET_HARDWARE, MISC_HARDWARE,
+                         PROBE_HARDWARE};
 
-    for (int i = 0; i < 5; i++) {
-        if (Data->P[plr].Rocket[i].DCost > 0 &&
-            Data->P[plr].Rocket[i].DCost <= Data->P[plr].Cash) {
-            DamProb(plr, 1, i);
-        }
-    }
+    for (int category : order) {
+        const std::vector<Equipment>& list =
+            HardwareList(Data->P[plr], category);
 
-    for (int i = 0; i < 4; i++) {
-        if (Data->P[plr].Misc[i].DCost > 0 &&
-            Data->P[plr].Misc[i].DCost <= Data->P[plr].Cash) {
-            DamProb(plr, 3, i);
-        }
-    }
+        for (size_t i = 0; i < list.size(); i++) {
+            if (category == MISC_HARDWARE
+                && (HasRole(list[i], HardwareRole::DockingModule)
+                    || HasRole(list[i], HardwareRole::PhotoRecon))) {
+                continue;
+            }
 
-    for (int i = 0; i < 3; i++) {
-        if (Data->P[plr].Probe[i].DCost > 0 &&
-            Data->P[plr].Probe[i].DCost <= Data->P[plr].Cash) {
-            DamProb(plr, 0, i);
+            if (list[i].DCost > 0 && list[i].DCost <= Data->P[plr].Cash) {
+                DamProb(plr, category, int(i));
+            }
         }
     }
 }
@@ -488,8 +500,12 @@ void DamProb(char plr, char prog, int chk)
     }
 }
 
-void DrawPosition(char prog, int pos)
+void DrawPosition(char plr, char prog, int pos)
 {
+    // Programs beyond the classic ones use the texts of the classic
+    // program with the same crew size.
+    prog = ProgramTemplate(plr, prog);
+
     display::graphics.setForegroundColor(5);
 
     switch (pos) {
@@ -562,7 +578,7 @@ void Programs(char plr, char prog)
         M[i] = -1;
     }
 
-    int crew_capacity = ProgramCrewCapacity(prog);
+    int crew_capacity = CrewSize(Data->P[plr].Manned[prog - 1]);
 
     music_start(M_PRGMTRG);
     DrawProgs(plr, prog);
@@ -787,21 +803,21 @@ void Programs(char plr, char prog)
                 AstLevel(plr, prog, grp, 0);
                 OutBox(4, 86, 12, 92);
             } else if (((x >= 4 && y >= 95 && x <= 117 && y <= 101  // used to be x <= 12
-                         && mousebuttons > 0) || key == '2') && prog >= 2
+                         && mousebuttons > 0) || key == '2') && crew_capacity >= 2
                        && CrewCount[grp] >= 2) {
                 /* Display Man 2 */
                 InBox(4, 95, 12, 101);
                 AstLevel(plr, prog, grp, 1);
                 OutBox(4, 95, 12, 101);
             } else if (((x >= 4 && y >= 104 && x <= 117 && y <= 110  // used to be x <= 12
-                         && mousebuttons > 0) || key == '3') && prog >= 3
+                         && mousebuttons > 0) || key == '3') && crew_capacity >= 3
                        && CrewCount[grp] >= 3) {
                 /* Display Man 3 */
                 InBox(4, 104, 12, 110);
                 AstLevel(plr, prog, grp, 2);
                 OutBox(4, 104, 12, 110);
             } else if (((x >= 4 && y >= 113 && x <= 117 && y <= 119  // used to be x <= 12
-                         && mousebuttons > 0) || key == '4') && prog >= 5
+                         && mousebuttons > 0) || key == '4') && crew_capacity >= 4
                        && CrewCount[grp] >= 4) {
                 /* Display Man 4 */
                 InBox(4, 113, 12, 119);
@@ -1031,7 +1047,7 @@ void Programs(char plr, char prog)
                     DispLeft(plr, BarA, count, now2, &M[0]);
 
                     for (int i = 1; i < 5; i++) {
-                        DrawPosition(prog, i);
+                        DrawPosition(plr, prog, i);
                     }
 
                     WaitForMouseUp();
@@ -1106,7 +1122,7 @@ void NewAstList(char plr, char prog, int8_t* spacecrew)
             AstNames(i, Data->P[plr].Pool[pool_idx]);
             AstStats(plr, prog, i, pool_idx);
         } else {
-            DrawPosition(prog, i+1);
+            DrawPosition(plr, prog, i+1);
         }
     }
 }

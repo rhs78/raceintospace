@@ -954,7 +954,9 @@ BOOST_AUTO_TEST_CASE(abort_system_assignment_and_validation)
         {"US.CRICKET", "ascent_stage"}, {"SV.VOSTOK", "ejection_seats"},
         {"SV.VOSKHOD", "none"}, {"SV.SOYUZ", "escape_tower"},
         {"SV.LAPOT", "ejection_seats"}, {"SV.LK700", "escape_tower"},
-        {"SV.LKM", "ascent_stage"}, {"SV.LK", "ascent_stage"}
+        {"SV.LKM", "ascent_stage"}, {"SV.LK", "ascent_stage"},
+        // test capsules: copies of Mercury and Vostok
+        {"US.TEST_CAPSULE", "escape_tower"}, {"SV.TEST_CAPSULE", "ejection_seats"}
     };
 
     for (const auto& kv : expected) {

@@ -1751,7 +1751,7 @@ void LoadGame(const char* filename)
 //Checks for MSF in 1st Probe in player, if == 0 resets all MSF Equipment to MaxRD
 // For both players
 void CheckMSF (){
-    if (Data->P[0].Probe[PROBE_HW_ORBITAL].MSF != 0) return;
+    if (ProgramByRole(0, HardwareRole::OrbitalProbe).MSF != 0) return;
     
     for (int j = 0; j < NUM_PLAYERS; j++) {
         for (int k = 0; k < 3; k++) {

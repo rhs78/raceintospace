@@ -81,6 +81,15 @@ void BuyUnit(char hw2, char un2, char plr);
 void RDHelpWarnings(int plr);
 void ShowHardwareDescription(int player, int hardware, int unit);
 
+/** Whether a program of a hardware list is the docking module. */
+static bool IsDockingModuleUnit(int player, int hardware, int unit)
+{
+    return hardware == MISC_HARDWARE
+           && unit >= 0 && unit < HardwareCount(player, MISC_HARDWARE)
+           && HasRole(HardwareProgram(player, MISC_HARDWARE, unit),
+                      HardwareRole::DockingModule);
+}
+
 /* We need to mask number of rolls into R&D history for current turn
  * Max number rolled on 5 dice with mods is 5*7 = 35
  * To keep binary compatibility we use 8 bits for value
@@ -336,7 +345,7 @@ char RD(char player_index)
     DrawRDButtons(player_index,
                   MaxTeamsNeeded(player_index, hardware, unit));
 
-    RDButTxt(0, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+    RDButTxt(0, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
 
     if (buy[hardware][unit] == 0) {
         QueryUnit(hardware, unit, player_index);
@@ -382,7 +391,7 @@ char RD(char player_index)
                 ShowUnit(hardware, unit, player_index);
                 DrawRDButtons(player_index,
                               MaxTeamsNeeded(player_index, Program));
-                RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+                RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
 
                 if (buy[hardware][unit] == 0) {
                     QueryUnit(hardware, unit, player_index);
@@ -422,7 +431,7 @@ char RD(char player_index)
 
                 b = Data->P[player_index].Probe[unit].RDCost;
 
-                RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+                RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             } else if ((x >= 83 && x <= 156 && mousebuttons > 0) || key == 'R') {  /* Rockets */
                 if (hardware == ROCKET_HARDWARE) continue;
                 
@@ -446,7 +455,7 @@ char RD(char player_index)
 
                 b = Data->P[player_index].Rocket[unit].RDCost;
 
-                RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+                RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             } else if ((x >= 164 && x <= 237 && mousebuttons > 0) || key == 'C') {  /* Manned */
                 if (hardware == MANNED_HARDWARE) continue;
 
@@ -470,7 +479,7 @@ char RD(char player_index)
 
                 b = Data->P[player_index].Manned[unit].RDCost;
 
-                RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+                RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             } else if ((x >= 245 && x <= 313 && mousebuttons > 0) || key == 'M') {  /* Misc */
                 if (hardware == MISC_HARDWARE) continue;
 
@@ -494,7 +503,7 @@ char RD(char player_index)
 
                 b = Data->P[player_index].Misc[unit].RDCost;
 
-                RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+                RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             }
         } else if ((x >= 165 && x <= 315 && y >= 157 && y <= 175 && mousebuttons > 0) || (key >= '0' && key <= '5')) {
             if (buy[hardware][unit] != 0) continue;
@@ -510,7 +519,7 @@ char RD(char player_index)
 
             b = HardwareProgram(player_index, hardware, unit).RDCost;
 
-            RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+            RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             ManSel(roll, MaxTeamsNeeded(player_index, hardware, unit));
             WaitForMouseUp();
         } else if ((x >= 5 && y >= 184 && x <= 74 && y <= 194 && mousebuttons > 0) || key == LT_ARROW) {  /* LEFT ARROW */
@@ -520,7 +529,7 @@ char RD(char player_index)
 
             unit = CycleResearchableUnit(Data->P[player_index], hardware, unit, -1);
 
-            RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+            RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
 
             if (buy[hardware][unit] == 0) {
                 QueryUnit(hardware, unit, player_index);
@@ -542,7 +551,7 @@ char RD(char player_index)
             WaitForMouseUp();
             unit = CycleResearchableUnit(Data->P[player_index], hardware, unit, +1);
 
-            RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+            RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
 
             if (buy[hardware][unit] == 0) {
                 QueryUnit(hardware, unit, player_index);
@@ -557,7 +566,7 @@ char RD(char player_index)
             ManSel(decodeNumRolls(buy[hardware][unit]),
                    MaxTeamsNeeded(player_index, hardware, unit));
 
-            RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+            RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
 
             OutBox(83, 184, 152, 194);
         } else if (((x >= 165 && y >= 184 && x <= 315 && y <= 194 && mousebuttons > 0) || key == 'S') && buy[hardware][unit] == 0
@@ -587,7 +596,7 @@ char RD(char player_index)
                               MaxTeamsNeeded(player_index,
                                              hardware, unit));
 
-                RDButTxt(b * roll, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+                RDButTxt(b * roll, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
             } else {
                 QueryUnit(hardware, unit, player_index);
             }
@@ -646,7 +655,7 @@ char RD(char player_index)
             DrawRDButtons(player_index,
                           MaxTeamsNeeded(player_index,
                                          hardware, unit));
-            RDButTxt(0, buy[hardware][unit], player_index, (hardware == MISC_HARDWARE && unit == MISC_HW_DOCKING_MODULE));  //DM Screen, Nikakd, 10/8/10
+            RDButTxt(0, buy[hardware][unit], player_index, IsDockingModuleUnit(player_index, hardware, unit));  //DM Screen, Nikakd, 10/8/10
 
             if (buy[hardware][unit] == 0) {
                 QueryUnit(hardware, unit, player_index);
@@ -756,8 +765,7 @@ char QueryUnit(char hardware_index, char unit_index, char player_index)
     char enableButton = 0;
 
     // DM Screen, Nikakd, 10/8/10
-    if (hardware_index != MISC_HARDWARE
-        || unit_index != MISC_HW_DOCKING_MODULE) {
+    if (!IsDockingModuleUnit(player_index, hardware_index, unit_index)) {
         enableButton =
             HardwareProgram(player_index, hardware_index, unit_index).Num
             != PROGRAM_NOT_STARTED;
@@ -1240,28 +1248,9 @@ void BuyUnit(char category, char unit, char player_index)
 {
     assert(PROBE_HARDWARE <= category && category <= MISC_HARDWARE);
 
-    Equipment* unit_ptr = nullptr;
-    switch (category) {
-    case PROBE_HARDWARE:
-        assert(PROBE_HW_ORBITAL <= unit && unit <= PROBE_HW_LUNAR);
-        unit_ptr = &(Data->P[player_index].Probe[unit]);
-        break;
-
-    case ROCKET_HARDWARE:
-        assert(ROCKET_HW_ONE_STAGE <= unit && unit <= ROCKET_HW_BOOSTERS);
-        unit_ptr = &(Data->P[player_index].Rocket[unit]);
-        break;
-
-    case MANNED_HARDWARE:
-        assert(MANNED_HW_ONE_MAN_CAPSULE <= unit && unit <= MANNED_HW_ONE_MAN_MODULE);
-        unit_ptr = &(Data->P[player_index].Manned[unit]);
-        break;
-
-    case MISC_HARDWARE:
-        assert(MISC_HW_KICKER_A <= unit && unit <= MISC_HW_DOCKING_MODULE);
-        unit_ptr = &(Data->P[player_index].Misc[unit]);
-        break;
-    }
+    // The program is a position of the player's real list (any length).
+    assert(unit >= 0 && unit < HardwareCount(player_index, category));
+    Equipment* unit_ptr = &HardwareProgram(player_index, category, unit);
 
     int Init_Cost = unit_ptr->InitCost;
     int Unit_Cost = unit_ptr->UnitCost;

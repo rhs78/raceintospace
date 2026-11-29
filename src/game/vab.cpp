@@ -374,7 +374,7 @@ void DispVAB(char plr, char pad)
     EVAmis = 0;
 
     // something feels wrong in this logic
-    auto& suits = pData.Misc[MISC_HW_EVA_SUITS];
+    auto& suits = ProgramByRole(plr, HardwareRole::Eva);
     if (IsEVA(mcode) && suits.Safety > 0 
         && (suits.Safety + suits.Damage) < suits.MaxRD) {
         if (suits.Num < 0) {
@@ -1383,10 +1383,10 @@ void VAB(char plr)
             } else if (((x >= 245 && y >= 5 && x <= 314 && y <= 17 && mousebuttons > 0) || key == K_ENTER) &&
                        ccc != 0 && ButOn == 1 && weight <= rocket.thrust()) {
                 if (missionPlan.EVA == 1 &&
-                    pData.Misc[MISC_HW_EVA_SUITS].Num == PROGRAM_NOT_STARTED) {
+                    ProgramByRole(plr, HardwareRole::Eva).Num == PROGRAM_NOT_STARTED) {
                     Help("i158");
                 } else if (missionPlan.Doc == 1 &&
-                           pData.Misc[MISC_HW_DOCKING_MODULE].Num == PROGRAM_NOT_STARTED) {
+                           ProgramByRole(plr, HardwareRole::DockingModule).Num == PROGRAM_NOT_STARTED) {
                     Help("i159");
                 } else {
                     if ((missionPlan.mVab[0] & 0x10) == 0x10 &&
@@ -1436,7 +1436,7 @@ void VAB(char plr)
 
                 OutBox(64, 181, 161, 191);
 
-            } else if ((x >= 139 && y >= 64 && x <= 168 && y <= 82) && (EVAmis > 0 || pData.Misc[MISC_HW_EVA_SUITS].Num < 0)) {
+            } else if ((x >= 139 && y >= 64 && x <= 168 && y <= 82) && (EVAmis > 0 || ProgramByRole(plr, HardwareRole::Eva).Num < 0)) {
                 OutBox(140, 64, 165, 82);
                 delay(100);
                 Help("i171");  // Pull up help text explaining why player's seeing EVA box

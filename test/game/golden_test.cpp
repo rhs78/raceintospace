@@ -342,7 +342,15 @@ BOOST_AUTO_TEST_CASE(golden_capsule_eligibility)
                 out << "m" << int(m.Index) << " plr" << plr << " dur" << dur
                     << " ";
 
-                const auto got = CapsuleEligibility(plr, m.Index, dur);
+                // the classic programs are the first five of the list
+                const std::vector<bool> all =
+                    CapsuleEligibility(plr, m.Index, dur);
+                std::array<bool, MANNED_PROGRAM_COUNT> got;
+
+                for (int i = 0; i < MANNED_PROGRAM_COUNT; i++) {
+                    got[i] = all[i];
+                }
+
                 const auto want = OrigEligibility(plr, m.Index, dur);
                 BOOST_CHECK_MESSAGE(got == want,
                                     "eligibility differs from original rules"

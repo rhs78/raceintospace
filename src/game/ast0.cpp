@@ -38,6 +38,7 @@
 #include "gr.h"
 #include "pace.h"
 #include "place.h"
+#include "hardware.h"
 
 #include <boost/format.hpp>
 
@@ -80,7 +81,7 @@ void Moon(char plr)
     fill_rectangle(114, 131, 217, 145, 7 + 3 * other(plr));
     IOBox(113, 150, 218, 164);
 
-    int val = Data->P[plr].Misc[MISC_HW_PHOTO_RECON].Safety;
+    int val = ProgramByRole(plr, HardwareRole::PhotoRecon).Safety;
     
     long size = ((val - 55) / 3);
     if (size > 13) {
@@ -220,12 +221,12 @@ void SatDraw(char plr)
     }
 
     int loc[4];
-    loc[0] = (Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Num < 0) ? 0 
+    loc[0] = (ProgramByRole(plr, HardwareRole::DockingModule).Num < 0) ? 0 
                                                                  : 1 + plr * 3;
-    loc[1] = (Data->P[plr].Probe[PROBE_HW_ORBITAL].Num < 0) ? 0 
+    loc[1] = (ProgramByRole(plr, HardwareRole::OrbitalProbe).Num < 0) ? 0 
                                                             : 2 + plr * 3;
     loc[2] = 0;
-    loc[3] = (Data->P[plr].Probe[PROBE_HW_LUNAR].Num < 0) ? 0 
+    loc[3] = (ProgramByRole(plr, HardwareRole::LunarProbe).Num < 0) ? 0 
                                                           : 3 + plr * 3;
 
     for (int i = 0; i < 4; i++) {
@@ -315,13 +316,13 @@ void SatText(char plr)
     }
     
     draw_string(5, 94, "DOCKING");
-    auto& docking_module = Data->P[plr].Misc[MISC_HW_DOCKING_MODULE];
+    auto& docking_module = ProgramByRole(plr, HardwareRole::DockingModule);
     draw_safety(5, docking_module);
     draw_win_rate(5, docking_module.Steps, docking_module.Failures);
     draw_who_first(5, Prestige_MannedDocking);
 
     draw_string(85, 80, "ORBITAL SAT.");
-    auto& orbital_probe = Data->P[plr].Probe[PROBE_HW_ORBITAL];
+    auto& orbital_probe = ProgramByRole(plr, HardwareRole::OrbitalProbe);
     draw_safety(85, orbital_probe);
     draw_win_rate(85, orbital_probe.Used, orbital_probe.Failures);
     draw_who_first(85, Prestige_OrbitalSatellite);
@@ -329,7 +330,7 @@ void SatText(char plr)
     PlanetText(plr, 0);
 
     draw_string(245, 80, "LUNAR PROBE");
-    auto& lunar_probe = Data->P[plr].Probe[PROBE_HW_LUNAR];
+    auto& lunar_probe = ProgramByRole(plr, HardwareRole::LunarProbe);
     draw_safety(245, lunar_probe);
     draw_win_rate(245, lunar_probe.Used, lunar_probe.Failures);
     draw_who_first(245, Prestige_LunarProbeLanding);
@@ -355,7 +356,7 @@ void PlanetText(char plr, char planet)
     fill_rectangle(162, 190, 218, 198, 3);
     fill_rectangle(162, 139, 218, 145, 3);
 
-    bool interplanetary_exists = (Data->P[plr].Probe[PROBE_HW_INTERPLANETARY].Num >= 0);
+    bool interplanetary_exists = (ProgramByRole(plr, HardwareRole::InterplanetaryProbe).Num >= 0);
     if (interplanetary_exists) {
         fill_rectangle(165, 28, 235, 55, 0);
     }
@@ -368,7 +369,7 @@ void PlanetText(char plr, char planet)
         draw_string(4 + 160, 80, "LUNAR FLYBY");
         display::graphics.setForegroundColor(11);
         draw_string(4 + 160, 87, "RECON: ");
-        draw_number(0, 0, Data->P[plr].Misc[MISC_HW_PHOTO_RECON].Safety);
+        draw_number(0, 0, ProgramByRole(plr, HardwareRole::PhotoRecon).Safety);
         draw_string(0, 0, "%");
         Find = Mission_LunarFlyby;
 
@@ -421,7 +422,7 @@ void PlanetText(char plr, char planet)
         }
     }
 
-    draw_number(5 + 160, 110, Data->P[plr].Probe[PROBE_HW_INTERPLANETARY].Safety * interplanetary_exists);
+    draw_number(5 + 160, 110, ProgramByRole(plr, HardwareRole::InterplanetaryProbe).Safety * interplanetary_exists);
     draw_string(0, 0, "%");
 
     draw_number(5 + 160, 127, pUsed);
@@ -553,7 +554,7 @@ void SatBld(char plr)
     helpText = "i019";
     keyHelpText = "k019";
 
-    bool interplanetary_exists = (Data->P[plr].Probe[PROBE_HW_INTERPLANETARY].Num >= 0);
+    bool interplanetary_exists = (ProgramByRole(plr, HardwareRole::InterplanetaryProbe).Num >= 0);
     if (interplanetary_exists) {
         PlanetText(plr, 0);
     }

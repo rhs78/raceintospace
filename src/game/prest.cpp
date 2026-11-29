@@ -737,11 +737,11 @@ int AllotPrest(char plr, char mis)
     // PHOTO RECON; don't increase twice in mail games
     if (!((MAIL == 1 && plr == 0) || (MAIL == 2 && plr == 1))) {
         if (PVal[Prestige_MannedLunarPass] > 0 && PVal[Prestige_MannedLunarPass] < 4) {
-            Data->P[plr].Misc[MISC_HW_PHOTO_RECON].Safety += 5;    // manned stuff gets 5
+            ProgramByRole(plr, HardwareRole::PhotoRecon).Safety += 5;    // manned stuff gets 5
         }
     }
 
-    Data->P[plr].Misc[MISC_HW_PHOTO_RECON].Safety = std::min((int)Data->P[plr].Misc[MISC_HW_PHOTO_RECON].Safety, 99);
+    ProgramByRole(plr, HardwareRole::PhotoRecon).Safety = std::min((int)ProgramByRole(plr, HardwareRole::PhotoRecon).Safety, 99);
 
     if (death == 1) {
         LOG_DEBUG("death detected, setting all achieved prestige goals to failure");
@@ -784,13 +784,13 @@ int AllotPrest(char plr, char mis)
     // Don't increase docking safety twice in mail games
     if (!((MAIL == 1 && plr == 0) || (MAIL == 2 && plr == 1))) {
         if (Check_Dock(500) == 2) {  // Success
-            Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Safety += 10;
-            Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Safety = std::min((int)Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Safety
-                                                                       ,(int)Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].MaxSafety);
+            ProgramByRole(plr, HardwareRole::DockingModule).Safety += 10;
+            ProgramByRole(plr, HardwareRole::DockingModule).Safety = std::min((int)ProgramByRole(plr, HardwareRole::DockingModule).Safety
+                                                                       ,(int)ProgramByRole(plr, HardwareRole::DockingModule).MaxSafety);
         } else if (Check_Dock(500) == 1) {
-            Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Safety += 5;
-            Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Safety = std::min((int)Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].Safety
-                                                                       ,(int)Data->P[plr].Misc[MISC_HW_DOCKING_MODULE].MaxSafety);
+            ProgramByRole(plr, HardwareRole::DockingModule).Safety += 5;
+            ProgramByRole(plr, HardwareRole::DockingModule).Safety = std::min((int)ProgramByRole(plr, HardwareRole::DockingModule).Safety
+                                                                       ,(int)ProgramByRole(plr, HardwareRole::DockingModule).MaxSafety);
         }
     }
 
@@ -1099,7 +1099,7 @@ int U_AllotPrest(char plr, char mis)
             LOG_DEBUG("PrestNeg() returned %i", negs);
         }
 
-        auto& Photo_Recon = Data->P[plr].Misc[MISC_HW_PHOTO_RECON];
+        auto& Photo_Recon = ProgramByRole(plr, HardwareRole::PhotoRecon);
         if (mcode == Mission_LunarFlyby || mcode == Mission_Lunar_Probe) {
             if (lun) {  // UNMANNED PHOTO RECON
                 LOG_DEBUG("Successful photo recon, +5 safety");
@@ -1121,7 +1121,7 @@ int U_AllotPrest(char plr, char mis)
     // Don't increase docking safety twice in mail games
     if (!((MAIL == 1 && plr == 0) || (MAIL == 2 && plr == 1))) {
         LOG_DEBUG("Docking safety check");
-        auto& Docking_Mod = Data->P[plr].Misc[MISC_HW_DOCKING_MODULE];
+        auto& Docking_Mod = ProgramByRole(plr, HardwareRole::DockingModule);
         if (Check_Dock(2) == 2) {
             Docking_Mod.Safety += 10;
             Docking_Mod.Safety = std::min((int)Docking_Mod.Safety, (int)Docking_Mod.MaxSafety);

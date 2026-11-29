@@ -37,7 +37,9 @@
 #include "Buzz_inc.h"
 #include "draw.h"
 #include "game_main.h"
+#include "hardware.h"
 #include "pace.h"
+#include "program_pager.h"
 #include "place.h"
 #include "start.h"
 
@@ -51,12 +53,32 @@ enum LimboOperation {
 };
 
 
-void DrawLimbo(char plr);
+void DrawLimbo(char plr, const ProgramPager& pager);
 void Clear();
 void LimboText(char plr, int astroIndex);
 
 
-void DrawLimbo(char plr)
+/** The page buttons above the program buttons (only drawn if needed). */
+static void DrawLimboPages(const ProgramPager& pager)
+{
+    if (!pager.Needed()) {
+        return;
+    }
+
+    char text[16];
+    snprintf(text, sizeof(text), "PAGE %d/%d", pager.Page() + 1,
+             pager.PageCount());
+    fill_rectangle(167, 67, 313, 77, 3);
+    IOBox(167, 67, 197, 77);
+    IOBox(283, 67, 313, 77);
+    display::graphics.setForegroundColor(11);
+    draw_string(178, 74, "<");
+    draw_string(294, 74, ">");
+    draw_string(240, 74, text, ALIGN_CENTER);
+}
+
+
+void DrawLimbo(char plr, const ProgramPager& pager)
 {
     FadeOut(2, 10, 0, 0);
 
@@ -123,16 +145,20 @@ void DrawLimbo(char plr)
         IOBox(165, 93 + 21 * i, 238, 111 + 21 * i);
         IOBox(242, 93 + 21 * i, 315, 111 + 21 * i);
 
-        if (Data->P[plr].Manned[i].Num < 0) {
+        const int unit = pager.At(i);
+
+        if (unit < 0 || Data->P[plr].Manned[unit].Num < 0) {
             InBox(167, 95 + 21 * i, 236, 109 + 21 * i);
             display::graphics.setForegroundColor(17);
         } else {
             display::graphics.setForegroundColor(11);
         }
 
-        assert(sizeof(Data->P[plr].Manned[i].Name) <= 20);
-        snprintf(str, sizeof(str), "%s", Data->P[plr].Manned[i].Name);
-        draw_string(201, 101 + 21 * i, str, ALIGN_CENTER);
+        if (unit >= 0) {
+            assert(sizeof(Data->P[plr].Manned[unit].Name) <= 20);
+            snprintf(str, sizeof(str), "%s", Data->P[plr].Manned[unit].Name);
+            draw_string(201, 101 + 21 * i, str, ALIGN_CENTER);
+        }
         draw_string(181, 107 + 21 * i, "PROGRAM");
 
         display::graphics.setForegroundColor(11);
@@ -182,13 +208,15 @@ void DrawLimbo(char plr)
     draw_string(102, 84, "EVA:");
     draw_string(102, 92, "DOCK:");
     draw_string(102, 100, "END:");
+    DrawLimboPages(pager);
     draw_small_flag(plr, 4, 4);
 }
 
 
 void Limbo(char plr)
 {
-    DrawLimbo(plr);
+    ProgramPager pager(CrewedPrograms(plr), 5);
+    DrawLimbo(plr, pager);
     music_start((plr == 0) ? M_ASTTRNG : M_ASSEMBLY);
 
     std::vector<int> AstroList;
@@ -471,9 +499,49 @@ void Limbo(char plr)
 
 
         // Selection Loops
+        // Page buttons (only if there are more programs than buttons)
+        if (pager.Needed()
+            && ((mousebuttons > 0 && y >= 67 && y <= 77
+                 && ((x >= 167 && x <= 197) || (x >= 283 && x <= 313)))
+                || key == LT_ARROW || key == RT_ARROW)) {
+            const bool back = key == LT_ARROW
+                              || (mousebuttons > 0 && x <= 197);
+            WaitForMouseUp();
+            pager.Turn(back ? -1 : 1);
+            key = 0;
+            // redraw the program buttons of the new page
+            for (int i = 0; i < 5; i++) {
+                const int unit = pager.At(i);
+                const bool owned = unit >= 0
+                                   && Data->P[plr].Manned[unit].Num >= 0;
+                fill_rectangle(165, 93 + 21 * i, 240, 111 + 21 * i, 3);
+                IOBox(165, 93 + 21 * i, 238, 111 + 21 * i);
+
+                if (!owned) {
+                    InBox(167, 95 + 21 * i, 236, 109 + 21 * i);
+                }
+
+                display::graphics.setForegroundColor(owned ? 11 : 17);
+
+                if (unit >= 0) {
+                    char str[21];
+                    snprintf(str, sizeof(str), "%s",
+                             Data->P[plr].Manned[unit].Name);
+                    draw_string(201, 101 + 21 * i, str, ALIGN_CENTER);
+                }
+
+                draw_string(181, 107 + 21 * i, "PROGRAM");
+            }
+
+            DrawLimboPages(pager);
+        }
+
         for (int i = 0; i < 5; i++) {
+            const int unit = pager.At(i);
+            const bool owned = unit >= 0 && Data->P[plr].Manned[unit].Num >= 0;
+
             // Program Transfer
-            if ((tag == OP_TRANSFER && Data->P[plr].Manned[i].Num >= 0) 
+            if ((tag == OP_TRANSFER && owned) 
                 &&((mousebuttons > 0 
                       && x >= 167 && y >= (95 + 21 * i) 
                       && x <= 236 && y <= (109 + 21 * i)) 
@@ -489,7 +557,7 @@ void Limbo(char plr)
                 OutBox(167, 95 + 21 * i, 236, 109 + 21 * i);
 
                 if (!AstroList.empty()) {
-                    Data->P[plr].Pool[AstroList.at(now2)].Assign = i + 1;
+                    Data->P[plr].Pool[AstroList.at(now2)].Assign = unit + 1;
                     Data->P[plr].Pool[AstroList.at(now2)].Unassigned = 0;
                     Data->P[plr].Pool[AstroList.at(now2)].Moved = 0;
 
@@ -517,7 +585,7 @@ void Limbo(char plr)
             }
 
             // Program Visit
-            if ((tag == OP_VISIT && Data->P[plr].Manned[i].Num >= 0) 
+            if ((tag == OP_VISIT && owned) 
                 && ((mousebuttons > 0 && x >= 167 && y >= (95 + 21 * i) 
                                       && x <= 236 && y <= (109 + 21 * i))
                    || key == 0x0030 + i)) {
@@ -531,8 +599,8 @@ void Limbo(char plr)
                 key = 0;
                 OutBox(167, 95 + 21 * i, 236, 109 + 21 * i);
                 music_stop();
-                Programs(plr, i + 1);
-                DrawLimbo(plr);
+                Programs(plr, unit + 1);
+                DrawLimbo(plr, pager);
                 music_start((plr == 0) ? M_ASTTRNG : M_ASSEMBLY);
 
                 InBox(258, 48, 313, 65);
@@ -647,7 +715,7 @@ void Limbo(char plr)
                 OutBox(244, 95 + 21 * i, 313, 109 + 21 * i);
                 music_stop();
                 Train(plr, i + 1);
-                DrawLimbo(plr);
+                DrawLimbo(plr, pager);
                 music_start((plr == 0) ? M_ASTTRNG : M_ASSEMBLY);
 
                 InBox(258, 48, 313, 65);
@@ -668,7 +736,7 @@ void Limbo(char plr)
             }
 
             // Transfer all eligible astronauts/cosmonauts to a program
-            if ((tag == OP_SENDALL && Data->P[plr].Manned[i].Num >= 0) 
+            if ((tag == OP_SENDALL && owned) 
                 && ((mousebuttons > 0 && x >= 167 && y >= (95 + 21 * i) 
                                       && x <= 236 && y <= (109 + 21 * i))
                     || key == 0x0030 + i)) {
@@ -685,7 +753,7 @@ void Limbo(char plr)
                     Astros& astro = Data->P[plr].Pool[astroIndex];
 
                     if (astro.Mood >= 20 && astro.RetirementDelay == 0) {
-                        astro.Assign = i + 1;
+                        astro.Assign = unit + 1;
                         astro.Unassigned = 0;
                         astro.Moved = 0;
                     }

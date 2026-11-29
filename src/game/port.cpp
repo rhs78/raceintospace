@@ -434,9 +434,9 @@ void UpdatePortOverlays()
         // if (i==1 && pData.Manned[MANNED_HW_THREE_MAN_CAPSULE].Seas>6) pData.Port[PORT_Zond]=1;
 #endif
 
-        if (pData.Probe[PROBE_HW_ORBITAL].Num >= 0 
-            || pData.Probe[PROBE_HW_INTERPLANETARY].Num >= 0 
-            || pData.Probe[PROBE_HW_LUNAR].Num >= 0) {
+        if (ProgramByRole(i, HardwareRole::OrbitalProbe).Num >= 0 
+            || ProgramByRole(i, HardwareRole::InterplanetaryProbe).Num >= 0 
+            || ProgramByRole(i, HardwareRole::LunarProbe).Num >= 0) {
             pData.Port[PORT_Satellite] = 1;
         }
 

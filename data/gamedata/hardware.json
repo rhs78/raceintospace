@@ -1987,6 +1987,78 @@
       },
       "help_id": "i208",
       "test_only": true
+    },
+    {
+      "id": "US.TEST_CAPSULE",
+      "side": "US",
+      "category": "manned",
+      "role": "capsule",
+      "name": "TEST CAPSULE",
+      "type_label": "CAPSULE",
+      "crew": 1,
+      "abort_system": "escape_tower",
+      "unit_weight": 500,
+      "max_payload": 0,
+      "duration_days": 5,
+      "duration_level": "C",
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "C0",
+      "images": {
+        "rd": "images/rd/rdfull.but.16.png",
+        "liftoff": "images/liftoff.abz.USC0.png",
+        "vab_sprite": 13,
+        "aprog": "images/aprog/aprog.0.1.png",
+        "patch_base": 0,
+        "mhist": 7
+      },
+      "help_id": "i217",
+      "max_future_duration": 2,
+      "max_plan_days": 2,
+      "max_min_equipment": 1,
+      "kickers_second_pad": [
+        "US.KICKER_A",
+        "US.KICKER_B"
+      ],
+      "test_only": true
+    },
+    {
+      "id": "SV.TEST_CAPSULE",
+      "side": "SV",
+      "category": "manned",
+      "role": "capsule",
+      "name": "TEST CAPSULE",
+      "type_label": "CAPSULE",
+      "crew": 1,
+      "abort_system": "ejection_seats",
+      "unit_weight": 500,
+      "max_payload": 0,
+      "duration_days": 5,
+      "duration_level": "C",
+      "reach": "orbital",
+      "can_dock": false,
+      "direct_ascent": false,
+      "accepts_boosters": false,
+      "anim_id": "C0",
+      "images": {
+        "rd": "images/rd/rdfull.but.48.png",
+        "liftoff": "images/liftoff.abz.SVC0.png",
+        "vab_sprite": 13,
+        "aprog": "images/aprog/aprog.1.1.png",
+        "patch_base": 50,
+        "mhist": 15
+      },
+      "help_id": "i218",
+      "max_future_duration": 2,
+      "max_plan_days": 2,
+      "max_min_equipment": 1,
+      "kickers_second_pad": [
+        "SV.KICKER_A",
+        "SV.KICKER_B"
+      ],
+      "test_only": true
     }
   ]
 }

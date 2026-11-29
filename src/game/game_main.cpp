@@ -880,10 +880,10 @@ void DockingKludge()
 {
     for (int j = 0; j < NUM_PLAYERS; j++) {
         auto& pData = Data->P[j];
-        pData.Misc[MISC_HW_DOCKING_MODULE].MSF =
-            MAX(MAX(pData.Probe[PROBE_HW_ORBITAL].Safety, 
-                    pData.Probe[PROBE_HW_INTERPLANETARY].Safety),
-                pData.Probe[PROBE_HW_LUNAR].Safety);
+        ProgramByRole(j, HardwareRole::DockingModule).MSF =
+            MAX(MAX(ProgramByRole(j, HardwareRole::OrbitalProbe).Safety, 
+                    ProgramByRole(j, HardwareRole::InterplanetaryProbe).Safety),
+                ProgramByRole(j, HardwareRole::LunarProbe).Safety);
     }
 }
 

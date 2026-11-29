@@ -42,6 +42,21 @@ LOG_DEFAULT_CATEGORY(LOG_ROOT_CAT)
 
 #define MLL(a,b) (Data->P[a].History[b].MissionCode>=53 && Data->P[a].History[b].MissionCode<=56)
 
+/**
+ * The crew position of the EVA specialist in a capsule: the third
+ * crew member of a four-man capsule, the second of a two- or three-man
+ * capsule, else the first.
+ */
+static int EvaCrewPosition(const BuzzData& pData, int capsule)
+{
+    if (capsule < 0 || size_t(capsule) >= pData.Manned.size()) {
+        return 0;
+    }
+
+    const int crew = CrewSize(pData.Manned[capsule]);
+    return crew >= 4 ? 2 : (crew >= 2 ? 1 : 0);
+}
+
 void RecChange(int i, int j, int k, int temp, int max, char Rec_Change);
 
 char NREC[56][3];
@@ -846,26 +861,9 @@ void UpdateRecords(char Ty)
                     rec[k][1].type = 2;
                     rec[k][2].type = 2;
 
-                    int m;
-                    switch (mission.Hard[PAD_A][Mission_Capsule]) {
-                    case MANNED_HW_ONE_MAN_CAPSULE:
-                        m = 0;
-                        break;
-
-                    case MANNED_HW_TWO_MAN_CAPSULE:
-                    case MANNED_HW_THREE_MAN_CAPSULE:
-                    case MANNED_HW_MINISHUTTLE:
-                        m = 1;
-                        break;
-
-                    case MANNED_HW_FOUR_MAN_CAPSULE:
-                        m = 2;
-                        break;
-
-                    default:
-                        m = 0;
-                        break;
-                    }
+                    // Position of the EVA specialist by crew size
+                    const int m = EvaCrewPosition(
+                                      pData, mission.Hard[PAD_A][Mission_Capsule]);
                         
                     int spaceman_idx = mission.Man[PAD_A][m];
 
@@ -894,26 +892,9 @@ void UpdateRecords(char Ty)
                     rec[k][1].type = 2;
                     rec[k][2].type = 2;
 
-                    int m;
-                    switch (mission.Hard[PAD_A][Mission_Capsule]) {
-                    case MANNED_HW_ONE_MAN_CAPSULE:
-                        m = 0;
-                        break;
-
-                    case MANNED_HW_TWO_MAN_CAPSULE:
-                    case MANNED_HW_THREE_MAN_CAPSULE:
-                    case MANNED_HW_MINISHUTTLE:
-                        m = 1;
-                        break;
-
-                    case MANNED_HW_FOUR_MAN_CAPSULE:
-                        m = 2;
-                        break;
-
-                    default:
-                        m = 0;
-                        break;
-                    }
+                    // Position of the EVA specialist by crew size
+                    const int m = EvaCrewPosition(
+                                      pData, mission.Hard[PAD_A][Mission_Capsule]);
                         
                     int spaceman_idx = mission.Man[PAD_A][m];
                         
@@ -1135,7 +1116,7 @@ void UpdateRecords(char Ty)
                     Rec_Change = -1;
                     if (Ty != 1) break;
                     
-                    for (int craft = 0; craft < MANNED_PROGRAM_COUNT; craft++) {
+                    for (int craft = 0; craft < int(pData.Manned.size()); craft++) {
                         temp = 0;
                         Rec_Change = -1;
 

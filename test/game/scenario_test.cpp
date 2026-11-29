@@ -175,7 +175,7 @@ BOOST_AUTO_TEST_CASE(test_extra_scenario_adds_entries_at_list_end)
     const HardwareCatalog& cat = GetHardwareCatalog();
     BOOST_CHECK_EQUAL(s.count(PROBE_HARDWARE), 4);
     BOOST_CHECK_EQUAL(s.count(ROCKET_HARDWARE), 6);
-    BOOST_CHECK_EQUAL(s.count(MANNED_HARDWARE), 7);
+    BOOST_CHECK_EQUAL(s.count(MANNED_HARDWARE), 8);
     BOOST_CHECK_EQUAL(s.count(MISC_HARDWARE), 6);
     BOOST_CHECK_EQUAL(s.startYear(), c.startYear());
 
@@ -192,6 +192,9 @@ BOOST_AUTO_TEST_CASE(test_extra_scenario_adds_entries_at_list_end)
         BOOST_CHECK(rocket->role == HardwareRole::Launcher);
         const HardwareEntry* probe = cat.At(s.list(plr, PROBE_HARDWARE)[3]);
         BOOST_CHECK(probe->testOnly);
+        const HardwareEntry* capsule = cat.At(s.list(plr, MANNED_HARDWARE)[7]);
+        BOOST_CHECK(capsule->testOnly);
+        BOOST_CHECK(capsule->role == HardwareRole::Capsule);
     }
 }
 
@@ -292,10 +295,15 @@ BOOST_AUTO_TEST_CASE(start_state_of_scenario_is_consistent)
                 }
             }
 
-            // one crew row per crewed program plus the unused row 0
-            BOOST_CHECK_EQUAL(ProgramCount(d->P[plr]), 5);
-            BOOST_CHECK_EQUAL(d->P[plr].Crew.size(), 6u);
-            BOOST_CHECK_EQUAL(d->P[plr].CrewCount.size(), 6u);
+            // crew rows by program number up to the last crewed program,
+            // plus the unused row 0 (the extra capsule of TEST_EXTRA is the
+            // eighth entry of the list)
+            const bool extra = std::string(name) == "TEST_EXTRA";
+            BOOST_CHECK_EQUAL(ProgramCount(d->P[plr]), extra ? 6 : 5);
+            BOOST_CHECK_EQUAL(d->P[plr].Crew.size(), extra ? 9u : 6u);
+            BOOST_CHECK_EQUAL(d->P[plr].CrewCount.size(), extra ? 9u : 6u);
+            BOOST_CHECK_EQUAL(int(d->P[plr].Crew.size()),
+                              CrewRowCount(d->P[plr]));
             BOOST_CHECK(d->P[plr].ObjectsInOrbit.empty());
         }
     }

@@ -875,7 +875,7 @@ void MissionSetup(char plr, char mis)
         // Photo Recon isn't included in MissionType.Hard - it's
         // always available.
         MH[j][Mission_PhotoRecon] =
-            &Data->P[plr].Misc[MISC_HW_PHOTO_RECON];
+            &ProgramByRole(plr, HardwareRole::PhotoRecon);
         // Photo Recon should never be damaged.
         MH[j][Mission_PhotoRecon]->MisSaf =
             MH[j][Mission_PhotoRecon]->Safety;

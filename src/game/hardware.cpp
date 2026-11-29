@@ -147,6 +147,103 @@ int ProgramCount(int player)
 }
 
 
+/** Whether a program of the Manned list carries a crew (not a lander). */
+static bool IsCrewedProgram(const Equipment& e)
+{
+    const HardwareEntry* entry = CatalogEntryForEquipment(e);
+
+    return entry != nullptr
+           && (entry->role == HardwareRole::Capsule
+               || entry->role == HardwareRole::Minishuttle
+               || entry->role == HardwareRole::Spaceplane);
+}
+
+
+/**
+ * List positions (Manned index) of the crewed programs of a player, in
+ * list order.  Their program numbers (as used for Crew[], Assign and
+ * MissionType::Prog) are the positions plus one.
+ */
+std::vector<int> CrewedPrograms(const BuzzData& player)
+{
+    std::vector<int> result;
+
+    for (size_t i = 0; i < player.Manned.size(); i++) {
+        if (IsCrewedProgram(player.Manned[i])) {
+            result.push_back(int(i));
+        }
+    }
+
+    return result;
+}
+
+
+std::vector<int> CrewedPrograms(int player)
+{
+    assert(player >= 0 && player < NUM_PLAYERS);
+    return CrewedPrograms(Data->P[player]);
+}
+
+
+/**
+ * Number of rows of the crew tables (Crew, CrewCount) of a player: they
+ * are indexed by program number, so there is a row up to the last crewed
+ * program of the Manned list plus the unused row 0.
+ */
+int CrewRowCount(const BuzzData& player)
+{
+    const std::vector<int> crewed = CrewedPrograms(player);
+    return crewed.empty() ? 1 : crewed.back() + 2;
+}
+
+
+/** Whether a program number (Manned index + 1) is a crewed program. */
+bool IsProgramNumber(int player, int program)
+{
+    assert(player >= 0 && player < NUM_PLAYERS);
+    const BuzzData& p = Data->P[player];
+
+    return program >= 1 && size_t(program) <= p.Manned.size()
+           && IsCrewedProgram(p.Manned[program - 1]);
+}
+
+
+/**
+ * The classic program (1 to 5) that serves as the pattern for the
+ * crew positions and texts of a program: the program itself if it is one
+ * of the classic ones, otherwise the classic program of the same crew
+ * size (one man = 1, two = 2, three = 3, four = 5).
+ */
+int ProgramTemplate(int player, int program)
+{
+    assert(player >= 0 && player < NUM_PLAYERS);
+
+    if (program >= 1 && program <= MANNED_PROGRAM_COUNT) {
+        return program;
+    }
+
+    const BuzzData& p = Data->P[player];
+
+    if (program < 1 || size_t(program) > p.Manned.size()) {
+        return 1;
+    }
+
+    switch (CrewSize(p.Manned[program - 1])) {
+    case 2:
+        return 2;
+
+    case 3:
+        return 3;
+
+    case 4:
+        return 5;
+
+    default:
+        return 1;
+    }
+}
+
+
 /**
  * Size the tables that hang on the hardware lists (Buy,
  * IntelHardwareTable, Crew, CrewCount) to the lists of the player.
@@ -163,9 +260,8 @@ void SizeHardwareTables(BuzzData& player)
         player.IntelHardwareTable[c].resize(n, 0);
     }
 
-    // One row per crewed program; row 0 is unused (program numbers start
-    // at 1).
-    const size_t rows = size_t(ProgramCount(player)) + 1;
+    // Rows by program number (see CrewRowCount()); row 0 is unused.
+    const size_t rows = size_t(CrewRowCount(player));
     std::array<int8_t, MAX_CREWS_IN_PROGRAM> zeroCount;
     zeroCount.fill(0);
     std::array<std::array<int8_t, ASTRONAUT_FLT_CREW_MAX + 1>,
@@ -256,7 +352,7 @@ void ValidateHardwareState(const Players& data)
             }
         }
 
-        const size_t rows = size_t(ProgramCount(p)) + 1;
+        const size_t rows = size_t(CrewRowCount(p));
 
         if (p.Crew.size() != rows || p.CrewCount.size() != rows) {
             throw std::out_of_range("crew table has the wrong size");
@@ -387,6 +483,30 @@ int HardwareIndexByRole(int player, HardwareRole role)
 {
     const std::vector<int> all = HardwareIndicesByRole(player, role);
     return all.empty() ? -1 : all.front();
+}
+
+
+/**
+ * The first program with a role in the player's lists.  A player without
+ * such a program (a scenario may leave it out) gets a placeholder that
+ * reads as "not started" (Num -1); writes to it are lost.
+ */
+Equipment& ProgramByRole(int player, HardwareRole role)
+{
+    static Equipment none;
+    assert(player >= 0 && player < NUM_PLAYERS);
+
+    for (int c = PROBE_HARDWARE; c <= MISC_HARDWARE; c++) {
+        for (Equipment& e : HardwareList(Data->P[player], c)) {
+            if (HasRole(e, role)) {
+                return e;
+            }
+        }
+    }
+
+    none = Equipment{};
+    none.Num = -1;  // not started
+    return none;
 }
 
 
@@ -543,20 +663,25 @@ int MannedIndexToProgram(int mannedIndex)
  * \param plr  0 for the USA, 1 for the USSR.
  * \param missionCode  the mission per MissionValues (mStr.Index).
  * \param futureDuration  Future[pad].Duration of the planned mission.
- * \return  true for each Manned[0..4] program that is suitable.
+ * \return  one flag per position of the Manned list: true for each
+ *          capsule, minishuttle or spaceplane that is suitable (landers
+ *          are never suitable).
  */
-std::array<bool, MANNED_PROGRAM_COUNT>
+std::vector<bool>
 CapsuleEligibility(int plr, int missionCode, int futureDuration)
 {
-    std::array<bool, MANNED_PROGRAM_COUNT> ok;
-    ok.fill(true);
+    const int count = (Data != nullptr
+                       && !HardwareList(Data->P[plr], MANNED_HARDWARE).empty())
+                      ? HardwareCount(plr, MANNED_HARDWARE)
+                      : HardwareCount(MANNED_HARDWARE);
+    std::vector<bool> ok(count, false);
 
     const mStr plan = GetMissionPlan(missionCode);
 
     // Capsules of this side that can fly the Soyuz lunar landing.
     bool sideHasSoyuzLL = false;
 
-    for (int i = 0; i < MANNED_PROGRAM_COUNT; i++) {
+    for (int i = 0; i < count; i++) {
         const HardwareEntry* e = HardwareEntryAt(plr, MANNED_HARDWARE, i);
 
         if (e != nullptr && e->soyuzLL) {
@@ -564,10 +689,12 @@ CapsuleEligibility(int plr, int missionCode, int futureDuration)
         }
     }
 
-    for (int i = 0; i < MANNED_PROGRAM_COUNT; i++) {
+    for (int i = 0; i < count; i++) {
         const HardwareEntry* e = HardwareEntryAt(plr, MANNED_HARDWARE, i);
 
-        if (e == nullptr) {
+        if (e == nullptr || (e->role != HardwareRole::Capsule
+                             && e->role != HardwareRole::Minishuttle
+                             && e->role != HardwareRole::Spaceplane)) {
             continue;
         }
 
