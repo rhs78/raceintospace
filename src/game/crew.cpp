@@ -831,6 +831,27 @@ int SelectCapsule(char plr, char mode, char mis, char pad, bool manned)
                 InBox(b.x1 + 2, b.y1 + 2, b.x2 - 2, b.y2 - 2);
                 chosen = unit;
                 WaitForMouseUp();
+            } else if (unit >= 0 && unit < int(capsules.size())
+                       && capsules[unit].Num >= 0
+                       && IsAirLaunch(capsules[unit])
+                       && (Pressed(b) || key == '1' + slot)) {
+                // Explain why an airframe (X-15) cannot be chosen
+                WaitForMouseUp();
+                const char* why = nullptr;
+
+                if (mis != Mission_HighAltitude) {
+                    why = "HIGH-ALTITUDE FLIGHT ONLY";
+                } else if (capsules[unit].Maintenance > 0) {
+                    why = "IN MAINTENANCE THIS TURN";
+                } else if (FlightsLeft(capsules[unit]) <= 0) {
+                    why = "NO FLIGHTS LEFT";
+                }
+
+                if (why != nullptr) {
+                    fill_rectangle(82, 87, 237, 94, 6 + 3 * plr);
+                    display::graphics.setForegroundColor(11);
+                    draw_string(85, 93, why);
+                }
             }
         }
 
