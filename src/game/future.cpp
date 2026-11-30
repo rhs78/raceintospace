@@ -1004,7 +1004,8 @@ void Future(char plr)
     LOG_TRACE("--- Setting year=Year (%d), season=Season (%d)", year, season);
     
     if (missionData.empty()) {
-        GetMissionData();   // fills missionData
+        // classic types plus those of mission_extra.json (high-altitude flight)
+        missionData = AllMissionData();
     }
     mStr mission;
 
