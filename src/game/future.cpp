@@ -1598,7 +1598,7 @@ void DrawMission(char plr, int X, int Y, int val, MissionNavigator& nav)
         for (const Equipment& e : Data->P[plr].Manned) {
             if (IsAirLaunch(e) && e.Num > 0 && FlightsLeft(e) > 0) {
                 display::graphics.setForegroundColor(11);
-                draw_string(112, Y + 7, "FLIGHTS LEFT ");
+                draw_string(X, Y + 7, "FLIGHTS LEFT ");
                 draw_number(0, 0, FlightsLeft(e));
                 display::graphics.setForegroundColor(5);
                 break;
@@ -1606,9 +1606,12 @@ void DrawMission(char plr, int X, int Y, int val, MissionNavigator& nav)
         }
     }
 
-    if (val != 0 && !TemplatesFor(*Data, val).empty()) {
+    // Hint on the second name line (right side), only while no template
+    // is shown; the first header line holds pad, type and duration.
+    if (val != 0 && !TemplatesFor(*Data, val).empty()
+        && TemplateOf(gTemplateSel) == nullptr) {
         display::graphics.setForegroundColor(11);
-        draw_string(130, 30, "T: TEMPLATE");
+        draw_string(140, Y + 7, "T: TEMPLATE");
         display::graphics.setForegroundColor(5);
     }
 
