@@ -298,7 +298,7 @@ mStr GetMissionPlan(const int code)
         GetMissionData();
     }
     
-    mStr mission = missionData[code];
+    mStr mission = missionData.at(code);
     LOG_TRACE("mission plan `%d' loaded.", code);
     
     return mission;

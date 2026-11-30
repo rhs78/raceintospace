@@ -590,7 +590,9 @@ bool MissionOffered(int player, int missionCode)
 {
     if (missionCode == Mission_HighAltitude) {
         // Needs a started airframe program that is offered now.
-        if (Data == nullptr) {
+        // Not offered if mission_extra.json (type 62) was not found
+        if (Data == nullptr
+            || int(AllMissionData().size()) <= Mission_HighAltitude) {
             return false;
         }
 

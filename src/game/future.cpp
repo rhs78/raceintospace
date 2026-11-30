@@ -823,12 +823,16 @@ void NavReset(MissionNavigator& nav)
  */
 int UpSearchRout(int num, char plr, const MissionNavigator& navigator)
  {
+    // The high-altitude flight only exists if mission_extra.json was loaded
+    const bool extra = int(missionData.size()) > Mission_HighAltitude;
+    const int last = extra ? int(Mission_HighAltitude) : 56 + plr;
+
     do {
         ++num;
 
-        if (num > 56 + plr && num < Mission_HighAltitude) {
+        if (extra && num > 56 + plr && num < Mission_HighAltitude) {
             num = Mission_HighAltitude;
-        } else if (num > Mission_HighAltitude) {
+        } else if (num > last) {
             num = 0;
         }
 
@@ -856,11 +860,15 @@ int UpSearchRout(int num, char plr, const MissionNavigator& navigator)
  */
 int DownSearchRout(int num, char plr, const MissionNavigator& navigator)
 {
+    // The high-altitude flight only exists if mission_extra.json was loaded
+    const bool extra = int(missionData.size()) > Mission_HighAltitude;
+    const int last = extra ? int(Mission_HighAltitude) : 56 + plr;
+
     do {
         --num;
 
         if (num < 0) {
-            num = Mission_HighAltitude;
+            num = last;
         } else if (num > 56 + plr && num < Mission_HighAltitude) {
             num = 56 + plr;
         }

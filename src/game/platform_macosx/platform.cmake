@@ -24,7 +24,9 @@ set(BundleResources
 set_source_files_properties(${BundleResources} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
 # Copy all these files into the bundle
-file(GLOB_RECURSE game_datafiles
+# CONFIGURE_DEPENDS: data files added later (e.g. after git pull) are
+# picked up by a plain "cmake --build" without re-running cmake by hand.
+file(GLOB_RECURSE game_datafiles CONFIGURE_DEPENDS
   RELATIVE ${PROJECT_SOURCE_DIR}/data/
   ${PROJECT_SOURCE_DIR}/data/*
   )
