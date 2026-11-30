@@ -77,9 +77,9 @@ int HardCrewAssign(char plr, char pad, int misType, char newType)
     int M = 0;
 
     if (newType <= 2) {
-        Data->P[plr].Future[misType].Joint = 0;
+        Data->P[plr].Future[pad].Joint = 0;
     } else {
-        Data->P[plr].Future[misType].Joint = 1;
+        Data->P[plr].Future[pad].Joint = 1;
     }
 
     switch (newType) {
